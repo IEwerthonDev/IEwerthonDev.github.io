@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ewerthon Silva · Software Engineer</title>
-  <meta name="description" content="Portfólio de Ewerthon Silva, engenheiro backend (PHP, Symfony, Go). Backend engineer portfolio.">
-  <meta name="theme-color" content="#DCE1E5">
+  <meta name="description" content="Portfólio de Ewerthon Silva, Software Engineer (PHP, Symfony, Go). Software engineer portfolio.">
+  <meta name="theme-color" content="#0D0912">
   <link rel="alternate" type="text/markdown" href="llms.txt" title="llms.txt">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Darker+Grotesque:wght@500;700;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IM+Fell+English+SC&family=IM+Fell+English:ital@1&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
   <script type="importmap">
     { "imports": {
@@ -33,22 +33,29 @@
   </header>
 
   <main id="stage" class="stage" data-state="idle">
+    <svg id="tree" class="tree" aria-hidden="true"></svg>
+    <div id="ring" class="ring" aria-hidden="true"></div>
     <canvas id="head" aria-hidden="true"></canvas>
-    <ul id="orbit" class="orbit" role="list"></ul>
+    <ul id="nodes" class="nodes" role="list"></ul>
     <p id="hint" class="hint"></p>
 
     <section id="panel" class="panel" aria-labelledby="panel-title" hidden>
       <button id="close" class="close" type="button"></button>
       <div class="panel-inner">
-        <h2 id="panel-title" tabindex="-1"></h2>
+        <header class="panel-head"><h2 id="panel-title" tabindex="-1"></h2><p id="panel-sub"></p></header>
         <div id="panel-body"></div>
       </div>
     </section>
   </main>
 
   <aside class="dock" aria-label="Música">
-    <button id="sound" class="sound" type="button" aria-pressed="false">
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path class="on" d="M4 9v6h4l5 4V5L8 9H4z M16 8.5c1.3 1 2 2.2 2 3.5s-.7 2.5-2 3.5 M18.5 6c2 1.6 3 3.6 3 6s-1 4.4-3 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path class="off" d="M4 9v6h4l5 4V5L8 9H4z M17 9l5 6 M22 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <button id="sound" class="flask" type="button" aria-pressed="false">
+      <svg viewBox="0 0 40 64" width="30" height="48" aria-hidden="true">
+        <defs><clipPath id="flask-in"><path d="M15 6h10v12c8 3 12 10 12 19 0 13-8 23-17 23S3 50 3 37c0-9 4-16 12-19z"/></clipPath></defs>
+        <g clip-path="url(#flask-in)"><rect class="liquid" x="0" y="0" width="40" height="64"/></g>
+        <path class="glass" d="M15 6h10v12c8 3 12 10 12 19 0 13-8 23-17 23S3 50 3 37c0-9 4-16 12-19z"/>
+        <path class="cork" d="M13 1h14v6H13z"/>
+      </svg>
       <span class="sr" id="sound-label"></span>
     </button>
     <div class="track" aria-live="polite">
