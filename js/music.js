@@ -156,6 +156,7 @@ export class Music {
   }
   stop() { this.track?.stop(); this.track = null; this.on = false; this.onchange?.(); }
   next() { return this.play(this.index + 1); }
+  reshuffle() { const cur = this.on ? this.tracks[this.index] : null; this.tracks = shuffle(playlist); if (cur) { this.tracks = [cur, ...this.tracks.filter((t) => t !== cur)]; this.index = 0; } this.onchange?.(); }
   prev() { return this.play(this.index - 1); }
   read() { return this.on && this.track ? this.track.read() : { intensity: 0, phase: 0 }; }
   progress() { const t = this.track?.time ?? 0, d = this.track?.duration ?? 0; return d ? t / d : 0; }

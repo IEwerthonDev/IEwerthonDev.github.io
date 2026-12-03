@@ -30,8 +30,7 @@ function renderStatic() {
   $('#close-label').textContent = c.ui.back;
   $('#hint').textContent = touch ? c.ui.hintTouch : c.ui.hint;
   $('#next-label').textContent = c.ui.next;
-  $('#pl-label').textContent = c.ui.playlist; $('#pl-title').textContent = c.ui.playlist;
-  $('#pl-count').textContent = `${music.tracks.length} ${lang === 'pt' ? 'faixas' : 'tracks'}`;
+  $('#pl-label').textContent = 'Setlist';
   renderMenu(); renderPlaylist(); updatePlayerUI();
   if (openId) fillPanel(openId);
 }
@@ -128,20 +127,50 @@ function fillPanel(id) {
 }
 
 // ---------- player ----------
-function renderPlaylist() {
-  $('#pl-list').replaceChildren(...music.tracks.map((tr, i) => {
-    const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button';
-    b.innerHTML = `<span class="n">${String(i + 1).padStart(2, '0')}</span><span>${esc(tr.title)} <span class="ar">· ${esc(tr.artist)}</span></span>`;
-    b.addEventListener('click', () => music.play(i)); li.append(b); return li;
-  }));
+let bandFilter = null;
+// how heavy a song gets, from its section map: a strip of calm (dark) to full headbang (bright purple)
+function heat(tr) {
+  const sec = tr.sections || [[0, 0.6]]; const end = Math.max(sec.at(-1)[0] * 1.5, 240);
+  const parts = sec.map(([st, v], i) => [((sec[i + 1]?.[0] ?? end) - st) / end, v]);
+  const max = Math.max(...sec.map(([, v]) => v));
+  return { parts, max };
 }
+const heatColor = (v) => `color-mix(in srgb, #2B1F45, #CDB4FF ${Math.round(Math.min(1, v) * 100)}%)`;
+function heatLabel(max) {
+  if (lang === 'pt') return max >= 0.9 ? 'bate-cabeça garantido' : max >= 0.6 ? 'groove pesado' : 'pra balançar a cabeça';
+  return max >= 0.9 ? 'full headbang' : max >= 0.6 ? 'heavy groove' : 'slow nod';
+}
+function renderPlaylist() {
+  const bands = [...new Set(music.tracks.map((t) => t.artist))].sort();
+  const all = lang === 'pt' ? 'Todas' : 'All';
+  $('#pl-bands').replaceChildren(...[null, ...bands].map((b) => {
+    const el = document.createElement('button'); el.type = 'button'; el.textContent = b ?? all;
+    el.setAttribute('aria-pressed', String(bandFilter === b));
+    el.addEventListener('click', () => { bandFilter = b; renderPlaylist(); updatePlayerUI(); }); return el;
+  }));
+  $('#pl-list').replaceChildren(...music.tracks.map((tr, i) => {
+    if (bandFilter && tr.artist !== bandFilter) return null;
+    const { parts, max } = heat(tr);
+    const li = document.createElement('li'); const b = document.createElement('button'); b.type = 'button'; b.dataset.i = i;
+    b.innerHTML = `<span class="n">${String(i + 1).padStart(2, '0')}</span><span class="eq" aria-hidden="true"><b></b><b></b><b></b></span>
+      <span>${esc(tr.title)} <span class="ar">· ${esc(tr.artist)}</span></span>
+      <span class="heat" aria-hidden="true">${parts.map(([w, v]) => `<i style="flex:${w.toFixed(3)};background:${heatColor(v)}"></i>`).join('')}</span>
+      <span class="heat-label">${heatLabel(max)}</span>`;
+    b.addEventListener('click', () => music.play(i)); li.append(b); return li;
+  }).filter(Boolean));
+  $('#pl-title').textContent = 'Setlist';
+  $('#pl-sub').textContent = lang === 'pt' ? 'O que toca no meu fone enquanto eu codo' : 'What plays in my headphones while I code';
+  $('#pl-count').textContent = `${music.tracks.length} ${lang === 'pt' ? 'faixas, no aleatório' : 'tracks, shuffled'}`;
+  $('#pl-shuffle-label').textContent = lang === 'pt' ? 'Embaralhar' : 'Shuffle';
+}
+$('#pl-shuffle').addEventListener('click', () => { music.reshuffle(); renderPlaylist(); updatePlayerUI(); });
 function updatePlayerUI() {
   const c = content[lang], on = music.on, cur = music.playing || music.current;
   $('#play').setAttribute('aria-pressed', String(on)); $('#play-label').textContent = on ? c.ui.soundOff : c.ui.soundOn;
   document.body.classList.toggle('on', on);
   $('#track-title').textContent = on ? cur.title : c.ui.soundOn;
   $('#track-artist').textContent = on ? cur.artist : (lang === 'pt' ? 'e veja o bate-cabeça' : 'and watch the headbang');
-  $('#pl-list').querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-current', String(on && i === music.index)));
+  $('#pl-list').querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', String(on && +b.dataset.i === music.index)));
 }
 music.onchange = updatePlayerUI;
 $('#play').addEventListener('click', () => (music.on ? music.stop() : music.play()));
@@ -184,6 +213,8 @@ faceWrap.addEventListener('transitionend', () => { if (!openId) drawLines(); });
   else face.setBang(music.on && !hoverId, Math.min(intensity, openId ? 0.45 : 1), phase);
   document.body.style.setProperty('--beat', music.on ? (Math.pow(1 - phase, 3) * intensity).toFixed(3) : 0);
   $('#bar').style.width = `${(music.progress() * 100).toFixed(2)}%`;
+  const eq = document.querySelectorAll('#pl-list [aria-current="true"] .eq b');
+  eq.forEach((b, k) => b.style.setProperty('--h', music.on ? Math.abs(Math.sin(phase * Math.PI * 2 + k * 1.3)) * (0.3 + intensity * 0.7) : 0));
   requestAnimationFrame(loop);
 })();
 
