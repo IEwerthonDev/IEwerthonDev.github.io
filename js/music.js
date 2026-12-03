@@ -126,6 +126,7 @@ class YouTubeTrack {
       } });
   }
   get time() { return this.player?.getCurrentTime?.() ?? 0; }
+  get duration() { return this.player?.getDuration?.() ?? 0; }
   stop() { this.player?.destroy?.(); this.mount.hidden = true; }
   read() {
     const t = this.player?.getCurrentTime?.() ?? 0; const playing = this.player?.getPlayerState?.() === 1;
@@ -157,4 +158,5 @@ export class Music {
   next() { return this.play(this.index + 1); }
   prev() { return this.play(this.index - 1); }
   read() { return this.on && this.track ? this.track.read() : { intensity: 0, phase: 0 }; }
+  progress() { const t = this.track?.time ?? 0, d = this.track?.duration ?? 0; return d ? t / d : 0; }
 }

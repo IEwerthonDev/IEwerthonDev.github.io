@@ -79,6 +79,7 @@ export const content = {
     experience: [
       {
         role: 'Desenvolvedor Backend', org: 'Loop Brasil', when: 'jun 2022 – hoje',
+        highlights: [['10 min → 40 s', 'requisições críticas'], ['8 h → 1 h', 'cadastro de veículos'], ['−90%', 'tempo de digitação com OCR']],
         points: [
           'Reduzi o tempo de requisições críticas de 10 minutos para 40 segundos (93% mais rápido) com webhooks, Symfony Messenger, cache no Redis e índices no PostgreSQL.',
           'Criei um sistema de leitura de placas de veículos com o OCR da Oracle Cloud, integrado a Symfony e PostgreSQL: 90% menos tempo de digitação e fim dos erros manuais.',
@@ -177,6 +178,7 @@ export const content = {
     experience: [
       {
         role: 'Backend Developer', org: 'Loop Brasil', when: 'Jun 2022 – present',
+        highlights: [['10 min → 40 s', 'critical requests'], ['8 h → 1 h', 'vehicle listing'], ['−90%', 'data entry time with OCR']],
         points: [
           'Cut critical request time from 10 minutes to 40 seconds (93% faster) with webhooks, Symfony Messenger, Redis caching and PostgreSQL indexes.',
           'Built a license plate recognition system with Oracle Cloud OCR, Symfony and PostgreSQL: 90% less data entry time and no more manual errors.',
