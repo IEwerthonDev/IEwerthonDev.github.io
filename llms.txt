@@ -1,0 +1,203 @@
+# Ewerthon Silva
+
+> Software Engineer · PHP, Symfony and Go
+
+## About
+
+I'm Ewerthon, a backend developer from Guarulhos, Brazil. For 6+ years I've been shipping PHP and Go systems to production, and my favorite place is inside legacy code that needs to get fast.
+
+I work with Symfony, Laravel and CakePHP, event-driven architecture, databases that need the right index and third-party API integrations. I also own what happens after the deploy: Zabbix, Grafana and Sentry are part of my day.
+
+I use AI in my workflow every day (agents, MCP, Spec-Driven Development) and I know how to review and fix the code it writes.
+
+Off the clock: progressive metal in my headphones, Path of Exile 2 on the PC and drawing in my sketchbook.
+
+## Experience
+
+### Backend Developer, Loop Brasil (Jun 2022 – present)
+- Cut critical request time from 10 minutes to 40 seconds (93% faster) with webhooks, Symfony Messenger, Redis caching and PostgreSQL indexes.
+- Built a license plate recognition system with Oracle Cloud OCR, Symfony and PostgreSQL: 90% less data entry time and no more manual errors.
+- Automated vehicle listing by cross-referencing three differently designed databases (MySQL, MariaDB, PostgreSQL): from 8 hours to under 1.
+- Rolled out observability across 12 production VMs with Zabbix, Grafana and Sentry, catching incidents before customers do.
+- Refactored legacy systems with Clean Architecture and DDD: key endpoints 70% faster.
+- Helped design a multi-tenant SaaS platform on PHP 8.5 and Symfony with automated tenant isolation.
+- Built a real-time pipeline that reads PDF email attachments (Power Automate + Symfony + pdftotext) and stores the data.
+- Integrated AWS S3, OCI Object Storage and the WhatsApp API for automated notifications.
+
+### Full Stack Developer (Junior), SQG Soluções (Apr 2021 – May 2022)
+- Designed the PHP integration between POS systems, self-service kiosks and payment terminals, automating billing.
+- Led the redesign of POS and kiosk screens (JavaScript, jQuery, CSS), reducing average checkout time.
+
+### Full Stack PHP Developer (Junior), Quik Dev (Jan – May 2021)
+- Laravel features and Twilio and Pagar.me integrations.
+
+### Backend PHP Developer (Junior), OKN Group (Sep 2020 – Jan 2021)
+- New CakePHP endpoints consuming external APIs.
+
+### PHP Developer (Junior), Open Data Informática (Feb – Sep 2020)
+- CakePHP features and Jasper Reports.
+
+### Web Development Intern, DKMA Tecnologia (Aug 2019 – Feb 2020)
+- WordPress sites and stores, CodeIgniter systems.
+
+Associate degree in Systems Analysis and Development, Faculdade Anhanguera (2018–2021). Advanced English.
+
+## Stack
+
+- Languages: PHP, Go, JavaScript, SQL
+- Frameworks: Symfony, Laravel, CakePHP, CodeIgniter
+- Databases & cache: PostgreSQL, MySQL, MariaDB, Redis
+- Cloud: AWS S3, Oracle Cloud (Object Storage, OCR)
+- Observability: Zabbix, Grafana, Sentry
+- DevOps: Docker, Git, GitHub Actions, Jenkins, Linux
+- AI-assisted development: AI agents, MCP, Spec-Driven Development
+
+Architecture: Clean Architecture, DDD, SOLID, REST APIs, event-driven design and multi-tenant SaaS.
+
+## Projects
+
+### Harpia Radar
+The health of the open source projects Brazil depends on, updated daily. It shows which projects are active but carried by a single person, so the community knows where to help.
+Tech: PHP, Docker, GitHub Actions, open data
+Live: https://iewerthondev.github.io/harpia-radar/
+Code: https://github.com/IEwerthonDev/harpia-radar
+
+### System Design Quest
+A browser game for learning system design by building architectures in 3D. A two-LLM judge grades the design and explains what's missing.
+Tech: TypeScript, Three.js, Nx, Playwright, LLMs
+Code: https://github.com/IEwerthonDev/system-design-quest
+
+### Trancify
+Multi-tenant scheduling SaaS for Afro braiding salons, with an admin panel, salon dashboard and public booking page.
+Tech: React 19, Express 5, PostgreSQL, Drizzle, Docker
+Code: https://github.com/IEwerthonDev/trancify
+
+### Simplifica Brasil
+A platform that helps citizens get government services done without getting lost. Full PRD and spec written for Spec-Driven Development.
+Tech: Spec, PRD, AGPL-3.0
+Code: https://github.com/IEwerthonDev/simplifica-brasil
+
+### Animation Engine
+Renders short videos frame by frame with Three.js in headless Chrome and stitches them with ffmpeg. Powers an animation channel.
+Tech: Three.js, Playwright, Python, ffmpeg
+
+## Backstage
+
+- Nov 2026: Certified for outstanding performance in micro1's AI technical interview.
+- 2026: Reading "Designing Data-Intensive Applications" (2nd edition) by Kleppmann and Riccomini to level up in system design.
+- 2026: Contributing to HarpyBR, a Brazilian open source community. Harpia Radar started as a discussion there.
+- 2021: PHP Community Summit (Locaweb and PHPSP). Camila Costa's talk on microservices vs. monoliths changed how I think about architecture: it depends on the project's maturity. Symfony's Nicolas Grekas spoke too.
+- 2020: PHP track at Alura: OOP, SOLID, TDD with PHPUnit, Composer, Docker and Linux. Plus a personal Laravel, Vue and websockets project.
+- Jan 2020: HTML SP meetup in São Paulo. Went to learn, left with new friends.
+- Oct 2019: 2D game development workshop with Godot. I also attended The Developer's Conference (TDC).
+
+## Contact
+
+Open to backend roles, remote or in São Paulo, and always up for a chat about PHP, Go and prog metal.
+
+- Email: lrewerthon@gmail.com
+- LinkedIn: https://www.linkedin.com/in/ewerthon-silva/
+- GitHub: https://github.com/IEwerthonDev
+
+---
+
+# Ewerthon Silva
+
+> Software Engineer · PHP, Symfony e Go
+
+## Sobre
+
+Sou o Ewerthon, dev backend de Guarulhos. Há mais de 6 anos coloco sistemas PHP e Go em produção, e meu lugar favorito é dentro de código legado que precisa ficar rápido.
+
+Trabalho com Symfony, Laravel e CakePHP, arquitetura orientada a eventos, banco de dados que precisa de índice e integrações com API de terceiros. Cuido também do que acontece depois do deploy: Zabbix, Grafana e Sentry fazem parte do meu dia.
+
+Uso IA no fluxo de trabalho todo dia (agentes, MCP, Spec-Driven Development) e sei revisar e corrigir o código que ela gera.
+
+Fora do código: metal progressivo no fone, PoE2 no PC e desenho no caderno.
+
+## Experiência
+
+### Desenvolvedor Backend, Loop Brasil (jun 2022 – hoje)
+- Reduzi o tempo de requisições críticas de 10 minutos para 40 segundos (93% mais rápido) com webhooks, Symfony Messenger, cache no Redis e índices no PostgreSQL.
+- Criei um sistema de leitura de placas de veículos com o OCR da Oracle Cloud, integrado a Symfony e PostgreSQL: 90% menos tempo de digitação e fim dos erros manuais.
+- Automatizei o cadastro de veículos cruzando três bancos diferentes (MySQL, MariaDB e PostgreSQL): a tarefa caiu de 8 horas para menos de 1.
+- Implantei observabilidade em 12 VMs de produção com Zabbix, Grafana e Sentry, pra pegar incidentes antes do cliente.
+- Refatorei sistemas legados com Clean Architecture e DDD: endpoints principais 70% mais rápidos.
+- Ajudei a desenhar uma plataforma SaaS multi-tenant em PHP 8.5 e Symfony, com isolamento automático por cliente.
+- Montei um pipeline que lê PDFs anexados em e-mail (Power Automate + Symfony + pdftotext) e grava os dados no banco em tempo real.
+- Integrei AWS S3, Object Storage da OCI e a API do WhatsApp para notificações automáticas.
+
+### Desenvolvedor Full Stack (júnior), SQG Soluções (abr 2021 – mai 2022)
+- Fiz a integração em PHP entre PDVs, totens de autoatendimento e maquininhas de pagamento, automatizando o faturamento.
+- Liderei o redesenho das telas de PDV e totem (JavaScript, jQuery, CSS), diminuindo o tempo médio de checkout.
+
+### Desenvolvedor Full Stack PHP (júnior), Quik Dev (jan – mai 2021)
+- Funcionalidades em Laravel e integrações com Twilio e Pagar.me.
+
+### Desenvolvedor Backend PHP (júnior), OKN Group (set 2020 – jan 2021)
+- Novos endpoints e consumo de APIs externas em CakePHP.
+
+### Desenvolvedor PHP (júnior), Open Data Informática (fev – set 2020)
+- Funcionalidades em CakePHP e relatórios com Jasper Reports.
+
+### Estágio em desenvolvimento web, DKMA Tecnologia (ago 2019 – fev 2020)
+- Sites e e-commerce em WordPress, sistemas em CodeIgniter.
+
+Tecnólogo em Análise e Desenvolvimento de Sistemas, Faculdade Anhanguera (2018–2021). Inglês avançado.
+
+## Stack
+
+- Linguagens: PHP, Go, JavaScript, SQL
+- Frameworks: Symfony, Laravel, CakePHP, CodeIgniter
+- Bancos e cache: PostgreSQL, MySQL, MariaDB, Redis
+- Nuvem: AWS S3, Oracle Cloud (Object Storage, OCR)
+- Observabilidade: Zabbix, Grafana, Sentry
+- DevOps: Docker, Git, GitHub Actions, Jenkins, Linux
+- Desenvolvimento com IA: AI agents, MCP, Spec-Driven Development
+
+Arquitetura: Clean Architecture, DDD, SOLID, APIs REST, orientação a eventos e SaaS multi-tenant.
+
+## Projetos
+
+### Harpia Radar
+A saúde dos projetos open source dos quais o Brasil depende, atualizada todo dia. Mostra quais projetos estão ativos mas carregados por uma pessoa só, pra comunidade saber onde ajudar.
+Tech: PHP, Docker, GitHub Actions, dados abertos
+Live: https://iewerthondev.github.io/harpia-radar/
+Code: https://github.com/IEwerthonDev/harpia-radar
+
+### System Design Quest
+Jogo no navegador pra aprender system design montando arquiteturas em 3D. Um juiz com dois LLMs avalia o desenho e explica o que falta.
+Tech: TypeScript, Three.js, Nx, Playwright, LLMs
+Code: https://github.com/IEwerthonDev/system-design-quest
+
+### Trancify
+SaaS multi-tenant de agendamento para salões de tranças afro, com painel de admin, área do salão e página pública de agendamento.
+Tech: React 19, Express 5, PostgreSQL, Drizzle, Docker
+Code: https://github.com/IEwerthonDev/trancify
+
+### Simplifica Brasil
+Plataforma pra ajudar o cidadão a resolver serviços do governo sem se perder. PRD e especificação completa em Spec-Driven Development.
+Tech: Especificação, PRD, AGPL-3.0
+Code: https://github.com/IEwerthonDev/simplifica-brasil
+
+### Animation Engine
+Motor que renderiza vídeos curtos quadro a quadro com Three.js num Chrome sem tela e junta tudo com ffmpeg. Base do canal de animação.
+Tech: Three.js, Playwright, Python, ffmpeg
+
+## Bastidores
+
+- nov 2026: Certificado de desempenho de destaque na entrevista técnica com IA da micro1.
+- 2026: Lendo "Projetando Aplicações com Uso Intensivo de Dados" (2ª edição), do Kleppmann e Riccomini, pra subir o nível em system design.
+- 2026: Contribuo com a HarpyBR, comunidade open source brasileira. O Harpia Radar nasceu de uma discussão lá.
+- 2021: PHP Community Summit (Locaweb e PHPSP). A palestra da Camila Costa sobre microsserviço e monólito mudou como eu penso arquitetura: depende da maturidade do projeto. Teve até o Nicolas Grekas, do Symfony.
+- 2020: Formação PHP na Alura: orientação a objetos, SOLID, TDD com PHPUnit, Composer, Docker e Linux. E um projeto pessoal em Laravel, Vue e websockets.
+- jan 2020: Meetup HTML SP, em São Paulo. Fui pra aprender e saí com amigos novos.
+- out 2019: Oficina de desenvolvimento de jogos 2D com Godot. Também passei pela The Developer's Conference (TDC).
+
+## Contato
+
+Aberto a vagas de backend, remoto ou em São Paulo, e a conversar sobre PHP, Go e metal progressivo.
+
+- Email: lrewerthon@gmail.com
+- LinkedIn: https://www.linkedin.com/in/ewerthon-silva/
+- GitHub: https://github.com/IEwerthonDev

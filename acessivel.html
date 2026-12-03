@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ewerthon Silva · Versão acessível</title>
+  <link rel="alternate" type="text/markdown" href="llms.txt">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Darker+Grotesque:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    :root { --bg: #F3F5F6; --fg: #16202B; --muted: #4E5D69; --accent: #23675D; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #121C26; --fg: #E7ECEF; --muted: #A6B4BE; --accent: #F0A43A; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); font: 400 1.125rem/1.7 'Atkinson Hyperlegible', system-ui, sans-serif; }
+    .wrap { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
+    a { color: var(--accent); text-underline-offset: .18em; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .8rem; margin-bottom: 2.5rem; }
+    .bar button { font: inherit; font-weight: 700; color: var(--fg); background: none; border: 2px solid var(--fg); border-radius: 999px; padding: .35rem 1rem; cursor: pointer; }
+    h1 { font: 900 3rem/0.95 'Darker Grotesque', sans-serif; margin: 0; }
+    h2 { font: 900 2.2rem/1 'Darker Grotesque', sans-serif; margin: 3rem 0 1rem; padding-top: 1rem; border-top: 2px solid var(--fg); }
+    h3 { font-size: 1.15rem; margin: 1.6rem 0 .2rem; }
+    .muted { color: var(--muted); }
+    nav ul { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; list-style: none; padding: 0; margin: 1.2rem 0 0; }
+    blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 3px solid var(--accent); }
+    dt { font-weight: 700; margin-top: .6rem; } dd { margin: 0; }
+    .shots { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1rem; } .shots img { height: 8rem; width: auto; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="bar">
+      <a id="back" href="./"></a>
+      <span><button id="lang" type="button"></button> <a id="llms" href="llms.txt"></a></span>
+    </div>
+    <main id="main"></main>
+  </div>
+  <noscript><div class="wrap"><p>Leia o conteúdo em texto puro: <a href="llms.txt">llms.txt</a>.</p></div></noscript>
+  <script type="module">
+    import { content, sections, links } from './js/content.js';
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    let lang = new URLSearchParams(location.search).get('lang') || (() => { try { return localStorage.getItem('lang'); } catch { return null; } })() || 'pt';
+    function render() {
+      const c = content[lang]; document.documentElement.lang = c.lang;
+      document.getElementById('back').textContent = c.ui.back3d;
+      document.getElementById('llms').textContent = c.ui.llms;
+      const L = document.getElementById('lang'); L.textContent = c.ui.switchLang; L.setAttribute('aria-label', c.ui.switchLangLabel);
+      const ext = (u, t) => `<a href="${esc(u)}">${esc(t)}</a>`;
+      const S = {
+        about: () => `<p>${esc(c.about.lead)}</p>${c.about.body.map((p) => `<p>${esc(p)}</p>`).join('')}${c.about.quotes.map((q) => `<blockquote><p>“${esc(q.text)}”</p><p class="muted">${esc(q.who)}</p></blockquote>`).join('')}`,
+        experience: () => c.experience.map((j) => `<h3>${esc(j.role)}, ${esc(j.org)}</h3><p class="muted">${esc(j.when)}</p><ul>${j.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`).join('') + `<p>${esc(c.education)}</p>`,
+        stack: () => `<dl>${c.stack.map((r, i) => `<dt>${esc(c.stackLabels[i])}</dt><dd>${r.map(esc).join(', ')}</dd>`).join('')}</dl><p>${esc(c.stackNote)}</p>`,
+        projects: () => c.projects.map((p) => `<h3>${esc(p.name)}</h3><p>${esc(p.what)}</p><p class="muted">${esc(p.tech)}</p><p>${[p.url && ext(p.url, lang === 'pt' ? 'Ver ao vivo' : 'See it live'), p.repo && ext(p.repo, lang === 'pt' ? 'Código no GitHub' : 'Code on GitHub'), p.private && (lang === 'pt' ? 'Repositório privado' : 'Private repository')].filter(Boolean).join(' · ')}</p>`).join(''),
+        backstage: () => `<ul>${c.backstage.map((b) => `<li><strong>${esc(b.when)}:</strong> ${esc(b.what)}${b.imgs ? `<div class="shots">${b.imgs.map(([f, alt]) => `<img src="assets/backstage/${f}.webp" alt="${esc(alt)}" loading="lazy">`).join('')}</div>` : ''}</li>`).join('')}</ul>`,
+        contact: () => `<p>${esc(c.contact.lead)}</p><ul><li>E-mail: <a href="mailto:${links.email}">${links.email}</a></li><li>${ext(links.linkedin, 'LinkedIn')}</li><li>${ext(links.github, 'GitHub')}</li></ul>`,
+      };
+      document.getElementById('main').innerHTML = `<h1>${esc(c.name)}</h1><p class="muted">${esc(c.role)}</p>
+        <nav aria-label="${lang === 'pt' ? 'Seções' : 'Sections'}"><ul>${sections.map((s) => `<li><a href="#${s.id}">${esc(c.titles[s.id])}</a></li>`).join('')}</ul></nav>
+        ${sections.map((s) => `<section aria-labelledby="${s.id}"><h2 id="${s.id}">${esc(c.titles[s.id])}</h2>${S[s.id]()}</section>`).join('')}`;
+    }
+    document.getElementById('lang').addEventListener('click', () => { lang = lang === 'pt' ? 'en' : 'pt'; try { localStorage.setItem('lang', lang); } catch {} render(); });
+    render();
+  </script>
+</body>
+</html>
