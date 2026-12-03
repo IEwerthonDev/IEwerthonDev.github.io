@@ -1,12 +1,12 @@
 // Single source of truth for every text on the site (3D page, accessible page and llms.txt).
 // Positions: angle in degrees around the head (0 = right, 90 = up), used for label placement and head yaw/pitch.
 export const sections = [
-  { id: 'about',      angle: 150, expression: 'wink' },
+  { id: 'about',      angle: 150, expression: 'smile' },
   { id: 'experience', angle: 200, expression: 'focused' },
-  { id: 'stack',      angle: 245, expression: 'nerd' },
+  { id: 'stack',      angle: 245, expression: 'skeptical' },
   { id: 'projects',   angle: 30,  expression: 'excited' },
-  { id: 'backstage',  angle: -20, expression: 'surprised' },
-  { id: 'contact',    angle: -65, expression: 'grin' },
+  { id: 'backstage',  angle: -20, expression: 'laugh' },
+  { id: 'contact',    angle: -65, expression: 'wink' },
 ];
 
 export const links = {
@@ -52,6 +52,18 @@ export const content = {
       about: 'Quem é o dono da cabeça', experience: '6 anos em produção', stack: 'Com o que eu trabalho',
       projects: 'O que eu construí', backstage: 'Eventos, estudos, comunidade', contact: 'Bora conversar',
     },
+    flavour: {
+      about: 'Backend de dia, bate-cabeça de noite.',
+      experience: 'Cada bug em produção é um boss com fase dois.',
+      stack: 'As gemas que eu uso no build.',
+      projects: 'Itens únicos, forjados fora do expediente.',
+      backstage: 'O caminho até aqui.',
+      contact: 'Chama no whisper.',
+    },
+    whisper: '@Ewerthon Olá, quero contratar seu backend listado em São Paulo. Bora conversar?',
+    whisperHint: 'Clique pra copiar a mensagem e abrir o e-mail.',
+    copied: 'Mensagem copiada.',
+    reqLabel: 'Período',
     about: {
       lead: 'Sou o Ewerthon, dev backend de Guarulhos. Há mais de 6 anos coloco sistemas PHP e Go em produção, e meu lugar favorito é dentro de código legado que precisa ficar rápido.',
       body: [
@@ -138,6 +150,18 @@ export const content = {
       about: 'Whose head this is', experience: '6 years in production', stack: 'What I work with',
       projects: 'Things I built', backstage: 'Events, studies, community', contact: 'Let\'s talk',
     },
+    flavour: {
+      about: 'Backend by day, headbanging by night.',
+      experience: 'Every production bug is a boss with a second phase.',
+      stack: 'The gems in my build.',
+      projects: 'Unique items, forged after hours.',
+      backstage: 'The road so far.',
+      contact: 'Send me a whisper.',
+    },
+    whisper: '@Ewerthon Hi, I would like to hire your backend listed in São Paulo. Shall we talk?',
+    whisperHint: 'Click to copy the message and open email.',
+    copied: 'Message copied.',
+    reqLabel: 'Period',
     about: {
       lead: 'I\'m Ewerthon, a backend developer from Guarulhos, Brazil. For 6+ years I\'ve been shipping PHP and Go systems to production, and my favorite place is inside legacy code that needs to get fast.',
       body: [

@@ -6,6 +6,9 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 const deg = THREE.MathUtils.degToRad;
+const EXPRESSIONS = ['neutral', 'smile', 'focused', 'skeptical', 'excited', 'laugh', 'wink', 'scream'];
+// where the face sits in the expression images (fractions of the image): hair top, face ellipse
+const FACE = { top: 0.025, cx: 0.5, cy: 0.53, rx: 0.25, ry: 0.27 };
 const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
 
 export class Head {
@@ -18,9 +21,11 @@ export class Head {
     this.camera = new THREE.PerspectiveCamera(28, 1, 0.1, 100);
     this.camera.position.set(0, 0.15, 7.2);
 
-    const key = new THREE.DirectionalLight(0xffffff, 2.4); key.position.set(2.5, 3, 4);
-    this.rim = new THREE.DirectionalLight(0x9fd3c9, 1.2); this.rim.position.set(-3, 1.5, -2);
-    this.scene.add(key, this.rim, new THREE.AmbientLight(0xffffff, 0.9));
+    // dark stage: warm key from above-front, purple rim from behind, little fill
+    const key = new THREE.DirectionalLight(0xffe6cc, 2.6); key.position.set(1.8, 3, 4);
+    this.rim = new THREE.DirectionalLight(0xa97ee8, 3.2); this.rim.position.set(-3, 2, -3);
+    const rim2 = new THREE.DirectionalLight(0xa97ee8, 1.6); rim2.position.set(3, 1, -2.5);
+    this.scene.add(key, this.rim, rim2, new THREE.AmbientLight(0xb8a8d0, 0.55));
 
     this.root = new THREE.Group();   // position on screen (layout)
     this.neck = new THREE.Group();   // pitch/yaw/roll (look + headbang)
@@ -50,24 +55,80 @@ export class Head {
   /** Normalized screen frame: x,y in [-1,1] of the viewport, s = scale. */
   frame(x, y, s = 1) { Object.assign(this.state.tFrame, { x, y, s }); }
   mouse(x, y) { this.state.mouse.x = x; this.state.mouse.y = y; }
-  setExpression(name) { if (name !== this.expression) { this.expression = name; this._drawFace(); } }
+  setExpression(name) {
+    if (name === this.expression) return;
+    this.expression = name;
+    if (this.faceU) { // real model: crossfade the projected expression
+      const key = name === 'bang' ? 'scream' : (this.exprTex[name] ? name : 'neutral');
+      const u = this.faceU; u.uTexA.value = this._blendTo ?? u.uTexB.value; u.uTexB.value = this.exprTex[key]; this._blendTo = this.exprTex[key];
+      u.uMix.value = 0; this._mixT = 0;
+    } else this._drawFace();
+  }
   /** Called every frame by the music driver. active=false stops headbanging. */
   setBang(active, intensity = 0, phase = 0) {
     this.state.bangActive = active && !this.reducedMotion;
     this.state.bangTarget = intensity; this.state.bangPhase = phase;
   }
-  setStage(on) { this.rim.color.set(on ? 0xf0a43a : 0x9fd3c9); this.rim.intensity = on ? 2.4 : 1.2; }
+  setStage(on) { this.rim.intensity = on ? 4.5 : 3.2; }
 
   async loadModel(url) {
     const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
     const gltf = await loader.loadAsync(url);
     const model = gltf.scene;
-    const box = new THREE.Box3().setFromObject(model); const size = box.getSize(new THREE.Vector3());
-    model.scale.setScalar(2.2 / Math.max(size.x, size.y, size.z));
-    box.setFromObject(model); model.position.sub(box.getCenter(new THREE.Vector3()));
-    model.rotation.y = -Math.PI / 2; // Tripo models face +x
-    this.head.clear(); this.head.add(model);
-    // Real model: the face layer gets re-anchored once we know where the face sits on it.
+    // Tripo exports face either +x or +z. Shoulders make the scan widest across the body,
+    // so the forward axis is the narrower horizontal one.
+    const rawBox = new THREE.Box3().setFromObject(model); const rs = rawBox.getSize(new THREE.Vector3());
+    const fwdX = rs.x < rs.z;
+    if (fwdX) model.rotation.y = -Math.PI / 2;
+    const holder = new THREE.Group(); holder.add(model);
+    const box = new THREE.Box3().setFromObject(holder); const size = box.getSize(new THREE.Vector3());
+    holder.scale.setScalar(2.7 / size.y);
+    box.setFromObject(holder); holder.position.sub(box.getCenter(new THREE.Vector3()));
+    // Expressions: front-view images generated from the same front that built the model,
+    // projected from the front onto the face (eyes, brows, mouth) with soft edges.
+    const tl = new THREE.TextureLoader(); this.exprTex = {};
+    await Promise.all(EXPRESSIONS.map((n) => tl.loadAsync(`assets/face/${n}.webp`).then((t) => { t.colorSpace = THREE.SRGBColorSpace; this.exprTex[n] = t; }).catch(() => {})));
+    const hasFaces = !!this.exprTex.neutral;
+    this.faceU = hasFaces ? { uTexA: { value: this.exprTex.neutral }, uTexB: { value: this.exprTex.neutral }, uMix: { value: 1 } } : null;
+    model.traverse((o) => {
+      if (!o.isMesh) return;
+      o.geometry.computeBoundingBox(); const gb = o.geometry.boundingBox; // mesh-local, independent of animation
+      const y0 = gb.min.y, y1 = gb.min.y + (gb.max.y - gb.min.y) * 0.24;
+      // image framing: hair top at v=FACE.top, image bottom at the bottom of the scan, centred on the head
+      const sc = (gb.max.y - gb.min.y) / (1 - FACE.top);
+      const cz = fwdX ? (gb.min.z + gb.max.z) / 2 : (gb.min.x + gb.max.x) / 2; // centre of the screen-horizontal axis
+      const m = o.material; // matte skin: no specular sheen from the default PBR material
+      if (m && 'roughness' in m) { m.roughness = 1; m.metalness = 0; m.envMapIntensity = 0; }
+      m.transparent = true;
+      m.onBeforeCompile = (sh) => {
+        Object.assign(sh.uniforms, { uY0: { value: y0 }, uY1: { value: y1 }, uTop: { value: gb.max.y }, uSc: { value: sc }, uCz: { value: cz }, uFaces: { value: hasFaces ? 1 : 0 } });
+        if (hasFaces) Object.assign(sh.uniforms, this.faceU);
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vObj; varying vec3 vObjN;')
+          .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position; vObjN = normal;');
+        sh.fragmentShader = sh.fragmentShader
+          .replace('#include <common>', `#include <common>
+            varying vec3 vObj; varying vec3 vObjN;
+            uniform float uY0, uY1, uTop, uSc, uCz, uFaces, uMix; uniform sampler2D uTexA, uTexB;`)
+          .replace('#include <map_fragment>', `#include <map_fragment>
+            if (uFaces > 0.5) {
+              // facing +x: screen-right is -z.  facing +z: screen-right is +x.
+              float hx = ${fwdX ? '-(vObj.z - uCz)' : '(vObj.x - uCz)'};
+              vec2 fuv = vec2(0.5 + hx / uSc, ${FACE.top.toFixed(4)} + (uTop - vObj.y) / uSc);
+              float facing = smoothstep(0.25, 0.65, normalize(vObjN).${fwdX ? 'x' : 'z'});
+              vec2 d = (fuv - vec2(${FACE.cx}, ${FACE.cy})) / vec2(${FACE.rx}, ${FACE.ry});
+              float mask = (1.0 - smoothstep(0.62, 1.0, length(d))) * facing;
+              vec2 iuv = vec2(fuv.x, 1.0 - fuv.y);
+              vec3 ex = mix(texture2D(uTexA, iuv).rgb, texture2D(uTexB, iuv).rgb, uMix);
+              diffuseColor.rgb = mix(diffuseColor.rgb, ex * 0.92, mask);
+            }`)
+          .replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= smoothstep(uY0, uY1, vObj.y);');
+      };
+      m.needsUpdate = true;
+    });
+    this.head.clear(); this.head.add(holder);
+    // pivot the neck lower, at the base of the head, so the headbang reads as a nod and not a spin
+    this.neck.position.y = -0.75; this.head.position.y = 0.75;
+    this.model = holder;
   }
 
   // ---------- internals ----------
@@ -204,7 +265,8 @@ export class Head {
     // expression while banging, blinking otherwise
     if (s.bang > 0.55 && this.expression !== 'bang' && !this._held) { this._prevExpr = this.expression; this.setExpression('bang'); }
     if (s.bang < 0.4 && this.expression === 'bang') this.setExpression(this._prevExpr || 'neutral');
-    if (!this.reducedMotion) {
+    if (this.faceU && this.faceU.uMix.value < 1) this.faceU.uMix.value = Math.min(1, this.faceU.uMix.value + dt * (this.reducedMotion ? 100 : 5));
+    if (!this.reducedMotion && !this.faceU) {
       if (t > s.blinkAt) { s.blinkT = 0; s.blinkAt = t + 2.5 + Math.random() * 3; }
       if (s.blinkT < 1) { s.blinkT += dt * 7; this.face.blink = Math.sin(Math.min(s.blinkT, 1) * Math.PI); this._drawFace(); }
       else if (this.face.blink) { this.face.blink = 0; this._drawFace(); }
