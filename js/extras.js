@@ -3,7 +3,7 @@
 
 const T = {
   pt: {
-    recruiter: 'Modo recrutador', recruiterTitle: 'Em 30 segundos', years: '6 anos em produção', open: 'Disponível',
+    recruiter: 'Modo recrutador', recruiterTitle: 'Em 30 segundos', years: '6 anos em produção',
     stack: 'Stack principal', cv: 'Baixar currículo (PDF)', mail: 'Mandar e-mail', closeR: 'Fechar',
     termTitle: 'SpiralOut OS', termHint: 'digite help e Enter. Esc fecha.',
     help: [
@@ -17,7 +17,7 @@ const T = {
     zz: 'zZ', fib: '1 · 1 · 2 · 3 · 5 · 8 · 13',
   },
   en: {
-    recruiter: 'Recruiter mode', recruiterTitle: 'In 30 seconds', years: '6 years in production', open: 'Available',
+    recruiter: 'Recruiter mode', recruiterTitle: 'In 30 seconds', years: '6 years in production',
     stack: 'Main stack', cv: 'Download résumé (PDF)', mail: 'Send an email', closeR: 'Close',
     termTitle: 'SpiralOut OS', termHint: 'type help and Enter. Esc closes.',
     help: [

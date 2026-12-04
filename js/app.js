@@ -1,7 +1,7 @@
-import { content, sections, links } from './content.js?v=2612041433';
-import { Rig } from './rig.js?v=2612041433';
-import { Music, loadYT } from './music.js?v=2612041433';
-import { initExtras } from './extras.js?v=2612041433';
+import { content, sections, links } from './content.js?v=2612041445';
+import { Rig } from './rig.js?v=2612041445';
+import { Music, loadYT } from './music.js?v=2612041445';
+import { initExtras } from './extras.js?v=2612041445';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
