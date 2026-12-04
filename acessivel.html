@@ -44,7 +44,7 @@
 
     .controls { margin-top: auto; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding-top: 1rem; border-top: 1px solid var(--line); }
     .controls .label { color: var(--muted); font-size: .9rem; margin-right: .2rem; }
-    .btn { font: 600 .95rem/1 var(--body); color: var(--text); background: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: .6rem .95rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+    .btn { font: 600 .95rem/1 var(--body); color: var(--text); background: var(--ink); border: 1px solid var(--line); border-radius: 3px; padding: .6rem .95rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
     .btn:hover { border-color: var(--purple); }
     .btn[aria-pressed="true"] { background: var(--purple-lo); border-color: var(--purple); color: #fff; }
     .size { display: inline-flex; gap: .3rem; }
@@ -64,7 +64,7 @@
     .stats strong { display: block; font: 800 1.05rem/1.2 var(--display); color: var(--purple-hi); }
     .stats span { color: var(--muted); font-size: .9rem; }
     ul.points { padding-left: 1.2rem; } ul.points li { margin: .35rem 0; } ul.points li::marker { color: var(--purple); }
-    blockquote { margin: 1.4rem 0; padding: .2rem 0 .2rem 1.1rem; border-left: 3px solid var(--purple); }
+    blockquote { margin: 1.4rem 0; padding: 0; } blockquote::before { content: 'C'; display: block; font-size: 2.6rem; line-height: .6; color: var(--purple); }
     blockquote p { margin: .2rem 0; } blockquote .who { color: var(--muted); font-size: .95rem; }
     dl { margin: 0; } dt { font-weight: 600; margin-top: 1rem; color: var(--purple-hi); } dd { margin: .15rem 0 0; }
     .links { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: .4rem 0 0; padding: 0; list-style: none; }
@@ -111,7 +111,7 @@
   </div>
   <noscript><p style="padding:1rem">Leia o conteúdo em texto puro: <a href="llms.txt">llms.txt</a>.</p></noscript>
   <script type="module">
-    import { content, sections, links } from './js/content.js?v=2612041331';
+    import { content, sections, links } from './js/content.js?v=2612041433';
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
     let lang = new URLSearchParams(location.search).get('lang') || store.get('lang') || 'pt';

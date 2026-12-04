@@ -1,6 +1,7 @@
-import { content, sections, links } from './content.js?v=2612041331';
-import { Rig } from './rig.js?v=2612041331';
-import { Music, loadYT } from './music.js?v=2612041331';
+import { content, sections, links } from './content.js?v=2612041433';
+import { Rig } from './rig.js?v=2612041433';
+import { Music, loadYT } from './music.js?v=2612041433';
+import { initExtras } from './extras.js?v=2612041433';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -18,6 +19,7 @@ const stage = $('#stage'), panel = $('#panel'), lines = $('#lines'), faceWrap = 
 // every expression and the effects that suit it (one picked at random each time)
 const MOODS = { smile: ['glow', 'sparkle'], excited: ['sparkle', 'glow'], skeptical: ['focus'], laugh: ['laugh', 'sparkle'], glare: ['aura', 'focus'], grin: ['forge', 'aura'] };
 let lastMood = null;
+let extras = null;
 const face = new Rig($('#face'), { reducedMotion: reduced, fxBack: $('#fxBack'), fxFront: $('#fxFront') });
 const music = new Music({ ytMount: $('#yt') });
 const sideOf = (s) => (Math.cos(s.angle * Math.PI / 180) < 0 ? 'left' : 'right');
@@ -92,6 +94,7 @@ function hover(id) {
 
 // ---------- panel ----------
 function open(id, fromBtn) {
+  extras?.sfx('open');
   const s = sections.find((x) => x.id === id); openId = id; hoverId = null; light(null);
   const side = sideOf(s) === 'left' ? 'left' : 'right'; // content comes in on the side the title was on
   stage.dataset.state = 'open'; document.body.dataset.state = 'open'; stage.dataset.side = side;
@@ -104,6 +107,7 @@ function open(id, fromBtn) {
   history.replaceState(null, '', `#${id}`);
 }
 function close() {
+  if (openId) extras?.sfx('close');
   if (!openId) return; const id = openId; openId = null;
   panel.classList.remove('in'); stage.dataset.state = 'idle'; document.body.dataset.state = 'idle'; face.look(0, 0); face.setExpression('neutral');
   setTimeout(() => { if (!openId) { panel.hidden = true; drawLines(); } }, reduced ? 0 : 700);
@@ -117,13 +121,23 @@ function fillPanel(id) {
   const ext = (u, label) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(label)}</a>`;
   const html = {
     about: () => `<p class="lead">${esc(c.about.lead)}</p>${c.about.body.map((p) => `<p>${esc(p)}</p>`).join('')}
-      <div class="quotes">${c.about.quotes.map((q) => `<figure class="quote"><blockquote>“${esc(q.text)}”</blockquote><figcaption>${esc(q.who)} · LinkedIn</figcaption></figure>`).join('')}</div>`,
+      <div class="quotes">${c.about.quotes.map((q) => `<figure class="quote"><blockquote>${esc(q.text)}</blockquote><figcaption>${esc(q.who)} · LinkedIn</figcaption></figure>`).join('')}</div>`,
     experience: () => c.experience.map((j) => `<article class="job"><span class="when">${esc(j.when)}</span><div><h3>${esc(j.org)}</h3><span class="role">${esc(j.role)}</span>
       ${j.highlights ? `<div class="metrics">${j.highlights.map(([v, l]) => `<div class="metric"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}
       <ul>${j.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div></article>`).join('') + `<p class="edu">${esc(c.education)}</p>`,
     stack: () => `<div class="stackgrid">${c.stack.map((row, i) => `<div class="stackrow"><h3>${esc(c.stackLabels[i])}</h3><div class="chips">${row.map((g) => `<span class="chip">${esc(g)}</span>`).join('')}</div></div>`).join('')}</div><p class="note">${esc(c.stackNote)}</p>`,
-    projects: () => c.projects.map((p) => `<article class="project"><h3>${esc(p.name)}</h3><p>${esc(p.what)}</p><span class="tech">${esc(p.tech)}</span>
-      <p class="links">${p.url ? ext(p.url, lang === 'pt' ? 'Ver ao vivo ↗' : 'See it live ↗') : ''}${p.repo ? ext(p.repo, lang === 'pt' ? 'Código ↗' : 'Code ↗') : ''}${p.private ? `<span class="private">${lang === 'pt' ? 'Repositório privado' : 'Private repository'}</span>` : ''}</p></article>`).join(''),
+    // each project is a unique item, Path of Exile style: name and base type, its stack as affixes, flavour text
+    projects: () => `<div class="items">${c.projects.map((p) => `<article class="uitem">
+      <header><h3>${esc(p.name)}</h3><span class="base">${esc(p.base || '')}</span></header>
+      <div class="uitem-body">
+        <p class="implicit">${esc(p.what)}</p>
+        <hr>
+        <ul class="affixes">${p.tech.split(/,\s*/).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+        ${p.flavour ? `<hr><p class="flavour">${esc(p.flavour)}</p>` : ''}
+        ${p.private ? `<p class="corrupted">${lang === 'pt' ? 'Corrompido · repositório privado' : 'Corrupted · private repository'}</p>` : ''}
+      </div>
+      <p class="links">${p.url ? ext(p.url, lang === 'pt' ? 'Ver ao vivo' : 'See it live') : ''}${p.repo ? ext(p.repo, lang === 'pt' ? 'Código' : 'Code') : ''}</p>
+    </article>`).join('')}</div>`,
     backstage: () => `<ol class="timeline">${c.backstage.map((b) => `<li><time>${esc(b.when)}</time><div><p>${esc(b.what)}</p>${b.imgs ? `<div class="shots">${b.imgs.map(([f, alt]) => `<a href="assets/backstage/${f}.webp" target="_blank" rel="noopener"><img src="assets/backstage/${f}.webp" alt="${esc(alt)}" loading="lazy"></a>`).join('')}</div>` : ''}</div></li>`).join('')}</ol>`,
     contact: () => `<p class="lead">${esc(c.contact.lead)}</p><a class="mail" href="mailto:${links.email}">${esc(links.email).replace('@', '@<wbr>')}</a>
       <ul class="contact-links"><li>${ext(links.linkedin, 'LinkedIn')}</li><li>${ext(links.github, 'GitHub')}</li>
@@ -164,7 +178,7 @@ function renderPlaylist() {
       <span>${esc(tr.title)} <span class="ar">· ${esc(tr.artist)}</span></span>
       <span class="heat" aria-hidden="true">${parts.map(([w, v]) => `<i style="flex:${w.toFixed(3)};background:${heatColor(v)}"></i>`).join('')}</span>
       <span class="heat-label">${heatLabel(max)}</span>`;
-    b.addEventListener('click', () => music.play(i)); li.append(b); return li;
+    b.addEventListener('click', () => { face.loadBang(); music.play(i); }); li.append(b); return li;
   }).filter(Boolean));
   $('#pl-title').textContent = 'Setlist';
   $('#pl-sub').textContent = lang === 'pt' ? 'O que toca no meu fone enquanto eu codo' : 'What plays in my headphones while I code';
@@ -184,7 +198,8 @@ function updatePlayerUI() {
   $('#pl-list').querySelectorAll('button').forEach((b) => b.setAttribute('aria-current', String(on && +b.dataset.i === music.index)));
 }
 music.onchange = updatePlayerUI;
-$('#play').addEventListener('click', () => (music.on ? music.stop() : music.play()));
+$('#play').addEventListener('click', () => { face.loadBang(); music.on ? music.stop() : music.play(); });
+for (const ev of ['pointerenter', 'focus']) $('#play').addEventListener(ev, () => face.loadBang(), { once: true });   // intent: start fetching the headbang
 $('#next').addEventListener('click', () => music.next());
 const pl = $('#playlist');
 const togglePl = (show = pl.hidden) => { pl.hidden = !show; $('#pl-open').setAttribute('aria-expanded', String(show)); };
@@ -208,11 +223,13 @@ if (new URLSearchParams(location.search).has('mapear')) {
 }
 
 // ---------- wiring ----------
-$('#lang').addEventListener('click', () => { lang = lang === 'pt' ? 'en' : 'pt'; store.set('lang', lang); renderStatic(); });
+$('#lang').addEventListener('click', () => { lang = lang === 'pt' ? 'en' : 'pt'; store.set('lang', lang); renderStatic(); extras.rerender(); });
 $('#close').addEventListener('click', close);
 addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (!pl.hidden) togglePl(false); else close(); } });
 stage.addEventListener('click', (e) => { if (openId && !panel.contains(e.target) && !e.target.closest('.menu')) close(); });
-addEventListener('pointermove', (e) => { if (!openId) face.mouse((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1)); });
+// mouse: he follows the cursor. touch: he follows your finger while it is down, then looks back at you
+addEventListener('pointermove', (e) => { if (openId) return; const coarse = matchMedia('(pointer: coarse)').matches; if ((e.pointerType !== 'mouse' || coarse) && !e.pressure) return; if (!e.clientX && !e.clientY) return; face.mouse((e.clientX / innerWidth) * 2 - 1, -((e.clientY / innerHeight) * 2 - 1)); });
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, (e) => { if (e.pointerType !== 'mouse') face.mouse(0, 0); });
 addEventListener('resize', () => requestAnimationFrame(drawLines));
 faceWrap.addEventListener('transitionend', () => { if (!openId) drawLines(); });
 
@@ -220,6 +237,7 @@ function loop() {
   const { intensity, phase, accent = 1 } = music.read();
   // sound on is an explicit opt-in, so the headbang runs even with reduced motion; it pauses while hovering a topic
   const fb = window.__forceBang; // test hook: { intensity, bpm }
+  if (fb) face.loadBang();
   if (fb) face.setBang(true, fb.intensity, ((performance.now() / 1000) * fb.bpm / 60 + 0.5) % 1);
   else {
     // calm and groove blend over a couple of seconds; the heavy parts (marked in the section map) come in on the hit
@@ -237,5 +255,6 @@ function loop() {
 }
 loop();
 
+extras = initExtras({ face, music, open, close, getLang: () => lang, content, links, sections, reduced });
 renderStatic();
 const deep = location.hash.slice(1); if (sections.some((s) => s.id === deep)) open(deep);

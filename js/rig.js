@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612041331';
-const V = '?v=2612041331'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612041433';
+const V = '?v=2612041433'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -111,8 +111,11 @@ export class Rig {
   react(kind) { this.reaction = { kind, t: 0 }; this.fx.burst(kind); }
   setBang(active, intensity, phase, accent = 1) { this.in.active = active; this.in.bangT = active ? intensity : 0; this.in.phase = phase; this.in.accent = accent; }
 
-  async _loadClips(dir) {
-    for (const name of ['turnL', 'turnR', 'bang', 'groove']) {
+  // the turns load with the page; the headbang loops only when the visitor shows interest in the sound
+  loadBang() { this._bangReq ||= this.ready.then(() => this._loadClips(this._clipDir, ['groove', 'bang'])).then(() => { this._prefetch('bang', 27, 20); this._prefetch('groove', 6, 8); }); return this._bangReq; }
+  async _loadClips(dir, names = ['turnL', 'turnR']) {
+    this._clipDir = dir;
+    for (const name of names) {
       try {
         const meta = await fetch(`${dir}${name}.json${V}`).then((r) => (r.ok ? r.json() : null)); if (!meta) continue;
         // the compressed files stay in memory; frames are decoded off the main thread only when they are about to show
@@ -121,7 +124,7 @@ export class Rig {
       } catch (e) { /* the rig still works without the clips */ }
     }
     // the first frames of each turn and the bang loop are ready before the visitor moves
-    this._prefetch('turnL', 3, 4); this._prefetch('turnR', 3, 4); this._prefetch('bang', 27, 20); this._prefetch('groove', 6, 8);
+    if (names.includes('turnL')) { this._prefetch('turnL', 3, 4); this._prefetch('turnR', 3, 4); }
   }
   // two textures hold the frames being blended; a frame is uploaded only when it changes
   // frames near the current one are decoded ahead of time into GPU-ready bitmaps (off the main thread),
