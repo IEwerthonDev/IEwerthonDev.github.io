@@ -63,7 +63,7 @@ Live: https://iewerthondev.github.io/harpia-radar/
 Code: https://github.com/IEwerthonDev/harpia-radar
 
 ### Sentinela
-AI-assisted issue triage for any GitHub repository, born from my own issue queue. Deterministic rules settle the obvious before any model is called, the model's output is validated by code, and nothing is written to GitHub until a person approves. It ships with an eval of 40 labeled issues: rules alone get 92.5% right on type and on priority.
+AI-assisted issue triage for any GitHub repository, born from the piled-up issue queues I saw across open source projects while building Harpia Radar. Deterministic rules settle the obvious before any model is called, the model's output is validated by code, and nothing is written to GitHub until a person approves. It ships with an eval of 40 labeled issues: rules alone get 92.5% right on type and on priority.
 Tech: PHP 8.3, Symfony 7, LLMs, automated evals
 Code: https://github.com/IEwerthonDev/sentinela
 
@@ -196,7 +196,7 @@ Live: https://iewerthondev.github.io/harpia-radar/
 Code: https://github.com/IEwerthonDev/harpia-radar
 
 ### Sentinela
-Triagem de issues com IA pra qualquer repositório do GitHub, nascida da minha própria fila de issues. Regras determinísticas resolvem o óbvio antes de chamar qualquer modelo, a resposta do modelo é validada pelo código e nada é escrito no GitHub sem uma pessoa aprovar. Tem avaliação com 40 issues rotuladas: só com as regras, 92,5% de acerto em tipo e em prioridade.
+Triagem de issues com IA pra qualquer repositório do GitHub, nascida das filas de issues acumuladas que vi nos projetos open source enquanto montava o Harpia Radar. Regras determinísticas resolvem o óbvio antes de chamar qualquer modelo, a resposta do modelo é validada pelo código e nada é escrito no GitHub sem uma pessoa aprovar. Tem avaliação com 40 issues rotuladas: só com as regras, 92,5% de acerto em tipo e em prioridade.
 Tech: PHP 8.3, Symfony 7, LLMs, avaliação automatizada
 Code: https://github.com/IEwerthonDev/sentinela
 

@@ -1,7 +1,7 @@
-import { content, sections, links } from './content.js?v=2612041747';
-import { Rig } from './rig.js?v=2612041747';
-import { Music, loadYT } from './music.js?v=2612041747';
-import { initExtras } from './extras.js?v=2612041747';
+import { content, sections, links } from './content.js?v=2612041809';
+import { Rig } from './rig.js?v=2612041809';
+import { Music, loadYT } from './music.js?v=2612041809';
+import { initExtras } from './extras.js?v=2612041809';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -221,6 +221,14 @@ const pl = $('#playlist');
 const togglePl = (show = pl.hidden) => { pl.hidden = !show; $('#pl-open').setAttribute('aria-expanded', String(show)); };
 $('#pl-open').addEventListener('click', () => togglePl()); $('#pl-close').addEventListener('click', () => togglePl(false));
 (window.requestIdleCallback || setTimeout)(() => loadYT().catch(() => {}));
+// on phones the open panel ends above the player, so nothing you read ever sits under it
+function reservePlayer() {
+  const tops = [...document.querySelectorAll('#player .pill, #player .screen')].map((el) => el.getBoundingClientRect()).filter((r) => r.height).map((r) => r.top);
+  document.documentElement.style.setProperty('--player-h', `${Math.round(innerHeight - Math.min(innerHeight, ...tops))}px`);
+}
+const playerRO = new ResizeObserver(reservePlayer);
+document.querySelectorAll('#player .pill, #player .screen').forEach((el) => playerRO.observe(el));
+addEventListener('resize', reservePlayer);
 
 // ?mapear: write a song's section map while listening (C calm, G groove, H heavy, T tap tempo, E copy)
 if (new URLSearchParams(location.search).has('mapear')) {

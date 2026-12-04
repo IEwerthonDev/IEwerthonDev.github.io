@@ -256,13 +256,16 @@ body[data-state="open"] .top .role { opacity: 0; }
   .menu::before { content: ''; position: absolute; inset: -3rem -1px -6rem; background: linear-gradient(transparent, #000 45%); z-index: -1; pointer-events: none; }
   .hint { display: none; }
   .stage[data-state="open"] .menu { opacity: 0; pointer-events: none; }
-  .stage[data-state="open"] .face-wrap, .stage[data-state="open"][data-side] .face-wrap { left: 50%; transform: translate(-50%, -24%); height: auto; width: 66vw; }
+  .stage { --head-open: min(50vw, 26vh); }
+  .stage[data-state="open"] .face-wrap, .stage[data-state="open"][data-side] .face-wrap { left: 50%; transform: translate(-50%, -24%); height: auto; width: var(--head-open); }
   .stage[data-state="open"] .name, .stage[data-state="open"][data-side] .name { transform: none; opacity: .2; }
-  .panel, .panel[data-side] { left: 0; right: 0; width: 100%; top: 22vh; bottom: 0; transform: translateY(8%);
-    background: linear-gradient(180deg, rgb(0 0 0 / 0) 0, rgb(0 0 0 / .88) 70px, #000 140px);
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 60px); mask-image: linear-gradient(180deg, transparent 0, #000 60px); }
+  .panel, .panel[data-side] { left: 0; right: 0; width: 100%; top: calc(8vh + var(--head-open) * .76); bottom: calc(var(--player-h, 5rem) + .3rem); transform: translateY(8%);
+    background: linear-gradient(180deg, rgb(0 0 0 / 0) 0, #000 1.5rem);
+    -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 1.5rem, #000 calc(100% - 1.5rem), transparent); mask-image: linear-gradient(180deg, transparent 0, #000 1.5rem, #000 calc(100% - 1.5rem), transparent); }
   .panel.in { transform: none; }
-  .panel-inner, .panel[data-side] .panel-inner { margin: 0; padding: 4.2rem 1.25rem 7rem; }
+  .panel-inner, .panel[data-side] .panel-inner { margin: 0; padding: 1.5rem 1.25rem 2.5rem; }
+  .close { top: 1.5rem; }
+  .player { bottom: calc(clamp(.8rem, 2vw, 1.6rem) + env(safe-area-inset-bottom)); }
   .panel h2 { font-size: 2.3rem; }
   .job, .timeline li { grid-template-columns: 1fr; gap: .3rem; }
   .metrics { grid-template-columns: 1fr; }
