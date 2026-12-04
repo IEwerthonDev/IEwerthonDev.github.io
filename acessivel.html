@@ -108,7 +108,7 @@
   </div>
   <noscript><p style="padding:1rem">Leia o conteúdo em texto puro: <a href="llms.txt">llms.txt</a>.</p></noscript>
   <script type="module">
-    import { content, sections, links } from './js/content.js?v=2612041204';
+    import { content, sections, links } from './js/content.js?v=2612041220';
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
     let lang = new URLSearchParams(location.search).get('lang') || store.get('lang') || 'pt';

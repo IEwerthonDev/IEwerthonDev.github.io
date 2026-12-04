@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612041204';
-const V = '?v=2612041204'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612041220';
+const V = '?v=2612041220'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -121,7 +121,7 @@ export class Rig {
       } catch (e) { /* the rig still works without the clips */ }
     }
     // the first frames of each turn and the bang loop are ready before the visitor moves
-    this._prefetch('turnL', 3, 4); this._prefetch('turnR', 3, 4); this._prefetch('bang', 8, 8); this._prefetch('groove', 2, 2);
+    this._prefetch('turnL', 3, 4); this._prefetch('turnR', 3, 4); this._prefetch('bang', 46, 12); this._prefetch('bang', 6, 6); this._prefetch('groove', 2, 2);
   }
   // two textures hold the frames being blended; a frame is uploaded only when it changes
   // frames near the current one are decoded ahead of time into GPU-ready bitmaps (off the main thread),
@@ -135,7 +135,7 @@ export class Rig {
       this.bmp.set(key, null);
       createImageBitmap(clip.blobs[j], { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }).then((b) => { if (this.bmp.has(key)) this.bmp.set(key, b); else b.close?.(); }, () => this.bmp.delete(key));
     }
-    while (this.bmp.size > 40) { const [key, b] = this.bmp.entries().next().value; b?.close?.(); this.bmp.delete(key); }
+    while (this.bmp.size > 56) { const [key, b] = this.bmp.entries().next().value; b?.close?.(); this.bmp.delete(key); }
   }
   // two textures hold the frames being shown; a frame is uploaded only when it changes
   _vidFrame(slot, name, k) {
@@ -314,7 +314,14 @@ export class Rig {
     const bangOn = (heavy || groove >= 0) && this.clips.bang;
     if (groove >= 0) { const lv = clamp(I.bang / 0.78, 0, 1); this.grooveK = Math.round(groove * (1 + 2 * lv)); this.grooveDy = groove * (0.006 + 0.018 * lv); } else this.grooveK = -1;
     this.bangCover = clamp((this.bangCover || 0) + (bangOn ? 1 : -1) * dt / 0.28, 0, 1);
-    if (this.clips.bang) { const B = this.clips.bang; this.bangF = ((((I.phase - 0.5 + B.bottom) % 1) + 1) % 1) * B.count; }
+    if (this.clips.bang) {
+      const B = this.clips.bang;
+      if (B.bottomIdx != null) {
+        // the beat lands at phase 0.5 on the deepest frame: the head accelerates down into it and eases back up
+        const u = ((I.phase % 1) + 1) % 1, last = B.count - 1;
+        this.bangF = u < 0.5 ? B.bottomIdx * Math.pow(u / 0.5, 1.7) : B.bottomIdx + (last - B.bottomIdx) * (1 - Math.pow(1 - (u - 0.5) / 0.5, 1.7));
+      } else this.bangF = ((((I.phase - 0.5 + B.bottom) % 1) + 1) % 1) * B.count;
+    }
 
     // frame swap with a very short dissolve (anime-like: reads as a cut, never as a slideshow)
     // expressions cross-dissolve (eased); blinks stay a quick cut. Interrupting a dissolve continues from what is mostly on screen.
@@ -376,11 +383,14 @@ export class Rig {
     if (bc > 0 && this.clips.bang) {
       // calm parts: the drawn calm frames (eyes shut, mouth closed); heavy parts: the full headbang
       const gname = this.grooveK >= 0 && this.clips.groove ? 'groove' : 'bang', n = this.clips[gname].count, f = this.bangF || 0;
-      const k = gname === 'groove' ? Math.min(n - 1, this.grooveK) : Math.floor(f) % n;
-      this._prefetch(gname, k, 3); const A = this._vidFrame(k & 1, gname, k), B = A; // hard cuts: only the shown frame is uploaded
+      const k = gname === 'groove' ? Math.min(n - 1, this.grooveK) : Math.min(n - 1, Math.floor(f));
+      const smooth = gname === 'bang' && this.clips.bang.bottomIdx != null && k < n - 1;   // neighbours are close: blend them for sub-frame motion
+      this._prefetch(gname, k, 8);
+      const A = this._vidFrame(k & 1, gname, k), B = smooth ? this._vidFrame((k + 1) & 1, gname, k + 1) : A;
+      const bmix = smooth ? f - k : 0; // hard cuts: only the shown frame is uploaded
       setW({ yaw: 0, pitch: 0, roll: 0, squash: 1, tx: 0, ty: 0 });
       const gy = this.grooveK >= 0 ? this.grooveDy : 0, bf = this.box.full;
-      this._draw(this.grid.quad, [bf[0], bf[1] + gy, bf[2], bf[3] + gy], 0, A, B, 0, bc); // hard cuts: blending fast-moving drawn frames ghosts the face
+      this._draw(this.grid.quad, [bf[0], bf[1] + gy, bf[2], bf[3] + gy], 0, A, B, bmix, bc);
     }
   }
 }

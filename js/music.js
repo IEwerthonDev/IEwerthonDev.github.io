@@ -3,7 +3,7 @@
 //   synth   – an original riff generated in the browser (no copyright, always available)
 //   file    – an audio file you have the rights to; beat comes from its BPM or live analysis
 //   youtube – licensed playback via the YouTube player; a hand-written section map drives the bang
-import { playlist, fallback } from './playlist.js?v=2612041204';
+import { playlist, fallback } from './playlist.js?v=2612041220';
 
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -14,7 +14,7 @@ function mapIntensity(sections, t) {
   let cur = sections[0]?.[1] ?? 0.5;
   for (let i = 0; i < sections.length; i++) {
     const [s, v] = sections[i];
-    if (t < s) { const prev = sections[i - 1]; if (prev && s - t < 1.5) cur = v + (prev[1] - v) * ((s - t) / 1.5); break; }
+    if (t < s) { const prev = sections[i - 1]; if (prev && s - t < 0.3) cur = v + (prev[1] - v) * ((s - t) / 0.3); break; } // sections switch on the hit, not 1.5 s early
     cur = v;
   }
   return cur;
