@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612040941';
-const V = '?v=2612040941'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612040943';
+const V = '?v=2612040943'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -211,7 +211,8 @@ export class Rig {
     I.bang += ((I.active ? I.bangT : 0) - I.bang) * (1 - Math.exp(-4 * dt));
     // free mouse: he turns all the way to follow it; with a section in focus he keeps a half turn so the expression reads
     const exprOn = this.want !== 'neutral' || !!this.reaction;
-    let yawT = I.lookX + Math.sign(I.mx) * Math.pow(Math.abs(I.mx), 0.8) * (exprOn ? 0.3 : 1.15), pitchT = I.lookY + I.my * 0.25, rollT = -I.lookX * 0.05, tyT = 0, squash = 1;
+    const mxh = Math.max(0, Math.abs(I.mx) - 0.24) / 0.76; // eyes lead: near the centre only the pupils follow
+    let yawT = I.lookX + Math.sign(I.mx) * Math.pow(mxh, 0.85) * (exprOn ? 0.3 : 1.15), pitchT = I.lookY + I.my * 0.25, rollT = -I.lookX * 0.05, tyT = 0, squash = 1;
     // idle life: slow sway and breathing
     if (!R) { yawT += Math.sin(t * 0.43) * 0.05; pitchT += Math.sin(t * 0.61) * 0.03; tyT += Math.sin(t * 1.3) * 0.0025; }
     let frame = this.want, hit = 0, heavy = false, fxMode = null;
@@ -311,7 +312,7 @@ export class Rig {
       // pupils follow the cursor, shyly, never leaving the eye (atlas of pre-clipped positions)
       const E = this.eyesCfg;
       if (E && this.tex.eyes && pb === 'neutral' && (pa === 'neutral' || this.mix >= 1)) {
-        const I = this.in, ex = clamp(I.mx * 1.25 + I.lookX * 0.8, -1, 1), ey = clamp(-I.my * 1.4 - I.lookY * 0.6, -1, 1);
+        const I = this.in, ex = clamp(I.mx * 3.2 + I.lookX * 0.8, -1, 1), ey = clamp(-I.my * 1.6 - I.lookY * 0.6, -1, 1);
         this.eye = this.eye || { x: 0, y: 0 }; this.eye.x += (ex - this.eye.x) * 0.18; this.eye.y += (ey - this.eye.y) * 0.18;
         const nx = E.dx.length, ny = E.dy.length, fx = (this.eye.x + 1) / 2 * (nx - 1), j = Math.round((this.eye.y + 1) / 2 * (ny - 1));
         const i0 = Math.min(nx - 2, Math.floor(fx)), w = 1 / ny, h = 1 / nx; // atlas: rows = dx, cols = dy
