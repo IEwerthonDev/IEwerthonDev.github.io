@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612040034';
-const V = '?v=2612040034'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612040941';
+const V = '?v=2612040941'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -18,6 +18,7 @@ uniform vec4 uG;        // goatee: angle, stretch, pivot.x, pivot.y
 uniform vec2 uChin;     // where the chin moved to (offset)
 uniform vec4 uView;     // image uv -> canvas uv: sx, sy, ox, oy
 uniform float uBreath;
+uniform vec4 uTexR, uTexRB; // texture sub-rects (atlas), (0,0,1,1) = whole texture
 varying vec2 vUV, vUVb;
 vec2 headWarp(vec2 p){
   vec2 c = vec2(0.5, 0.42), r = vec2(0.33, 0.38);
@@ -47,6 +48,7 @@ void main(){
     q = vec2(q.x * co - q.y * s, q.x * s + q.y * co); q.y *= 1.0 + uG.y * k;
     p = piv + q + uChin;
   }
+  vUV = uTexR.xy + vUV * uTexR.zw; vUVb = uTexRB.xy + vUVb * uTexRB.zw;
   vec2 v = vec2(p.x * uView.x + uView.z, p.y * uView.y + uView.w);
   gl_Position = vec4(v.x * 2.0 - 1.0, 1.0 - v.y * 2.0, 0.0, 1.0);
 }`;
@@ -70,7 +72,7 @@ export class Rig {
     if (!gl) { const img = new Image(); img.src = 'assets/rig/fallback.webp'; img.className = canvas.className + ' ready'; canvas.replaceWith(img); return; }
     const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
-    this.u = {}; for (const n of ['uBox', 'uMode', 'uWarp', 'uT', 'uG', 'uChin', 'uView', 'uBreath', 'tA', 'tB', 'uMix', 'uDim', 'uTurn', 'uOff']) this.u[n] = gl.getUniformLocation(pr, n);
+    this.u = {}; for (const n of ['uBox', 'uMode', 'uWarp', 'uT', 'uG', 'uChin', 'uView', 'uBreath', 'tA', 'tB', 'uMix', 'uDim', 'uTurn', 'uOff', 'uTexR', 'uTexRB']) this.u[n] = gl.getUniformLocation(pr, n);
     gl.uniform1i(this.u.tA, 0); gl.uniform1i(this.u.tB, 1);
     this.aUV = gl.getAttribLocation(pr, 'aUV'); this.aDL = gl.getAttribLocation(pr, 'aDL'); this.aDR = gl.getAttribLocation(pr, 'aDR');
     this.grid = { big: this._grid(56, 56), goat: this._grid(14, 28), quad: this._grid(1, 1) };
@@ -87,6 +89,7 @@ export class Rig {
       this.pivot = [cfg.goatee.pivot[0] / N, cfg.goatee.pivot[1] / N];
       this.tex = {};
       const jobs = [['body', 'body'], ['hair', 'hair'], ['goatee_neutral', 'goatee_neutral'], ...EXPR.map((e) => [`head_${e}`, `head_${e}`])];
+      if (cfg.eyes) { jobs.push(['eyes', 'eyes']); const e = cfg.eyes, b = e.box; this.eyesCfg = e; this.box.eyes = [b[0] / N, b[1] / N, b[2] / N, b[3] / N]; this.grid.eyes = this._grid(24, 6); }
       await Promise.all(jobs.map(([k, f]) => this._load(`${base}${f}.webp${V}`).then((t) => { this.tex[k] = t; })));
     });
     // real turns: frames of the drawing turning, scrubbed by the mouse (loaded after the first paint)
@@ -158,7 +161,6 @@ export class Rig {
     const S = Math.max(r.width, r.height, most), px = Math.max(64, Math.min(2048, Math.round(S * dpr)));
     if (this._sized && Math.abs(px - this.c.width) / px < 0.04) return; this._sized = true;
     this.c.width = px; this.c.height = px;
-    this.fx.resize(S, S, px / S);
   }
   // turn displacement at an image point (bilinear on the mesh grid)
   _turnD(p, t) {
@@ -181,8 +183,8 @@ export class Rig {
     const hx = piv[0] + qx * co - qy * s + w.tx, hy = piv[1] + qx * s + qy * co + w.ty;
     return [p[0] + (hx - p[0]) * nk, p[1] + (hy - p[1]) * nk];
   }
-  _draw(mesh, box, mode, texA, texB, mix = 1, dim = 1, offA = 0, offB = 0) {
-    const gl = this.gl;
+  _draw(mesh, box, mode, texA, texB, mix = 1, dim = 1, offA = 0, offB = 0, rA = [0, 0, 1, 1], rB = rA) {
+    const gl = this.gl; gl.uniform4fv(this.u.uTexR, rA); gl.uniform4fv(this.u.uTexRB, rB);
     gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vb); gl.enableVertexAttribArray(this.aUV); gl.vertexAttribPointer(this.aUV, 2, gl.FLOAT, false, 0, 0);
     for (const [loc, b] of [[this.aDL, mesh.dl], [this.aDR, mesh.dr]]) {
       if (loc < 0) continue;
@@ -216,14 +218,14 @@ export class Rig {
 
     if (I.active && I.bang > 0.06) {
       const ph = I.phase * Math.PI * 2;
-      if (I.bang > 0.55) { // headbang
+      if (I.bang > 0.78) { // headbang (only the heavy parts)
         heavy = true;
         const down = (1 - Math.cos(ph)) / 2; hit = Math.pow(down, 2.2);
         pitchT = 0.55 - hit * 2.1; tyT = hit * 0.045 - 0.008; squash = 1 - hit * 0.035; yawT = Math.sin(ph / 2) * 0.22; rollT = Math.sin(ph / 2) * 0.06;
         frame = hit > 0.3 ? 'scream' : 'closed';
         if (this.prevPhase < 0.5 && I.phase >= 0.5) this.fx.hit(I.bang);
       } else { // groove: eyes closed, nodding along
-        const nod = Math.sin(ph); pitchT = nod * (0.25 + I.bang * 0.9) - 0.05; tyT = Math.max(0, -nod) * 0.01; rollT = Math.sin(ph / 2) * 0.04;
+        const nod = Math.sin(ph); pitchT = nod * (0.1 + I.bang * 0.32) - 0.03; // just enjoying the song tyT = Math.max(0, -nod) * 0.01; rollT = Math.sin(ph / 2) * 0.04;
         frame = I.bang > 0.3 && this.want === 'neutral' ? 'closed' : frame; // with a section open he keeps its face and just nods
       }
       fxMode = heavy ? 'impact' : 'vibe';
@@ -246,7 +248,7 @@ export class Rig {
 
     // eyes: dart toward the cursor and blink, only on the neutral face (other frames have their own eyes)
     if (frame === 'neutral' && !R && this.fam === 0) {
-      const gx = I.lookX + I.mx; if (gx > 0.45) frame = 'lookR'; else if (gx < -0.45) frame = 'lookL';
+      if (!this.eyesCfg) { const gx = I.lookX + I.mx; if (gx > 0.45) frame = 'lookR'; else if (gx < -0.45) frame = 'lookL'; }
       if (t > this.blink.next) { this.blink.t = t; this.blink.next = t + 2.2 + Math.random() * 3.5 + (Math.random() < 0.2 ? -1.8 : 0); }
       const bt = t - this.blink.t; if (bt < 0.04 || (bt >= 0.11 && bt < 0.15)) frame = 'half'; else if (bt < 0.11) frame = 'closed';
     }
@@ -271,7 +273,7 @@ export class Rig {
     this.vid = vidOk && this.clips[yaw < 0 ? 'turnL' : 'turnR'] ? clamp(yaw, -1, 1) : 0;
     // drawn turn in or out: decided with hysteresis and faded over time, so a cursor resting near the
     // centre never flickers between the front drawing and the first frame of the clip
-    const want = Math.abs(this.vid) > (this.vidOn ? 0.015 : 0.045); this.vidOn = want;
+    const want = Math.abs(this.vid) > (this.vidOn ? 0.07 : 0.13); this.vidOn = want;
     this.vidCover = clamp((this.vidCover || 0) + (want ? 1 : -1) * dt / 0.2, 0, 1);
     if (want) this.vidSide = this.vid < 0 ? -1 : 1;
     // headbang: the drawn loop, its frame chosen by the beat phase so the bottom of the nod lands on the beat
@@ -284,7 +286,7 @@ export class Rig {
     this.mix = Math.min(1, this.mix + dt / 0.07);
     this.breath = R ? 0 : Math.sin(t * 1.3) * 0.004;
     const chin = this._warp(this.pivot, this.w);
-    this.fxState = { mode: fxMode, hit, bang: I.bang, yaw, pitch, head: this._warp([0.5, 0.42], this.w), chin, view: this.view };
+    this.fxState = { mode: fxMode, hit, bang: I.bang, yaw, pitch, head: this._warp([0.5, 0.42], this.w), chin, view: this.view, faceRect: this.c.getBoundingClientRect() };
   }
 
   _render() {
@@ -306,7 +308,18 @@ export class Rig {
       gl.uniform4f(this.u.uG, this.s.ga.x, this.s.gs.x, this.pivot[0], this.pivot[1]); gl.uniform2f(this.u.uChin, chin[0] - this.pivot[0], chin[1] - this.pivot[1]);
       const pa = this.prevTex || this.expr, pb = this.expr;
       this._draw(this.grid.big, this.box.full, 1, this.tex[`head_${pa}`], this.tex[`head_${pb}`], this.mix, rig);
-      this._draw(this.grid.goat, this.box.goat, 2, this.tex.goatee_neutral, null, 1, rig);
+      // pupils follow the cursor, shyly, never leaving the eye (atlas of pre-clipped positions)
+      const E = this.eyesCfg;
+      if (E && this.tex.eyes && pb === 'neutral' && (pa === 'neutral' || this.mix >= 1)) {
+        const I = this.in, ex = clamp(I.mx * 1.25 + I.lookX * 0.8, -1, 1), ey = clamp(-I.my * 1.4 - I.lookY * 0.6, -1, 1);
+        this.eye = this.eye || { x: 0, y: 0 }; this.eye.x += (ex - this.eye.x) * 0.18; this.eye.y += (ey - this.eye.y) * 0.18;
+        const nx = E.dx.length, ny = E.dy.length, fx = (this.eye.x + 1) / 2 * (nx - 1), j = Math.round((this.eye.y + 1) / 2 * (ny - 1));
+        const i0 = Math.min(nx - 2, Math.floor(fx)), w = 1 / ny, h = 1 / nx; // atlas: rows = dx, cols = dy
+        this._draw(this.grid.eyes, this.box.eyes, 1, this.tex.eyes, this.tex.eyes, fx - i0, rig, 0, 0, [j * w, i0 * h, w, h], [j * w, (i0 + 1) * h, w, h]);
+      }
+      // open mouths drop the chin: the goatee hangs from where the chin is in that drawing
+      const GDY = {}, dyA = GDY[pa] || 0, dyB = GDY[pb] || 0, dy = (dyA + (dyB - dyA) * this.mix) / 1024;
+      const gbx = this.box.goat; this._draw(this.grid.goat, [gbx[0], gbx[1] + dy, gbx[2], gbx[3] + dy], 2, this.tex.goatee_neutral, null, 1, rig);
       setW(wh); this._draw(this.grid.big, this.box.full, 1, this.tex.hair, null, 1, rig);
     }
     if (cover > 0) {

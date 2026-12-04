@@ -1,6 +1,6 @@
-import { content, sections, links } from './content.js?v=2612040034';
-import { Rig } from './rig.js?v=2612040034';
-import { Music, loadYT } from './music.js?v=2612040034';
+import { content, sections, links } from './content.js?v=2612040941';
+import { Rig } from './rig.js?v=2612040941';
+import { Music, loadYT } from './music.js?v=2612040941';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -15,6 +15,9 @@ if (!content[lang]) lang = 'pt';
 let openId = null, hoverId = null;
 
 const stage = $('#stage'), panel = $('#panel'), lines = $('#lines'), faceWrap = $('#faceWrap');
+// every expression and the effects that suit it (one picked at random each time)
+const MOODS = { smile: ['glow', 'sparkle'], excited: ['sparkle', 'glow'], skeptical: ['focus'], laugh: ['laugh', 'sparkle'], glare: ['aura', 'focus'], grin: ['forge', 'aura'] };
+let lastMood = null;
 const face = new Rig($('#face'), { reducedMotion: reduced, fxBack: $('#fxBack'), fxFront: $('#fxFront') });
 const music = new Music({ ytMount: $('#yt') });
 const sideOf = (s) => (Math.cos(s.angle * Math.PI / 180) < 0 ? 'left' : 'right');
@@ -81,7 +84,10 @@ function hover(id) {
   stage.dataset.state = id ? 'hover' : 'idle'; light(id);
   if (!id) { face.look(0, 0); face.setExpression('neutral'); return; }
   const s = sections.find((x) => x.id === id), a = s.angle * Math.PI / 180;
-  face.look(Math.cos(a) * 0.85, Math.sin(a) * 0.45); face.setExpression(s.expression, s.fx);
+  face.look(Math.cos(a) * 0.85, Math.sin(a) * 0.45);
+  // a different face every time: drawn at random from every expression, never the same twice in a row
+  const pool = Object.keys(MOODS).filter((m) => m !== lastMood); lastMood = pool[Math.floor(Math.random() * pool.length)];
+  const fxs = MOODS[lastMood]; face.setExpression(lastMood, fxs[Math.floor(Math.random() * fxs.length)]);
 }
 
 // ---------- panel ----------
@@ -91,7 +97,7 @@ function open(id, fromBtn) {
   stage.dataset.state = 'open'; document.body.dataset.state = 'open'; stage.dataset.side = side;
   panel.dataset.side = side; panel.hidden = false; fillPanel(id); panel.scrollTop = 0;
   document.querySelectorAll('.item').forEach((b) => b.setAttribute('aria-expanded', String(b.closest('li').dataset.id === id)));
-  face.setExpression(s.expression, s.fx); face.react(s.expression);
+  const mood = lastMood || s.expression; face.setExpression(mood, MOODS[mood]?.[0] || s.fx); face.react(mood);
   if (mobileMQ.matches) face.look(0, -0.4); else face.look(side === 'right' ? 0.8 : -0.8, -0.1); // he looks at the content
   requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('in')));
   setTimeout(() => $('#panel-title').focus({ preventScroll: true }), reduced ? 0 : 300);
@@ -208,18 +214,26 @@ addEventListener('pointermove', (e) => { if (!openId) face.mouse((e.clientX / in
 addEventListener('resize', () => requestAnimationFrame(drawLines));
 faceWrap.addEventListener('transitionend', () => { if (!openId) drawLines(); });
 
-(function loop() {
+function loop() {
   const { intensity, phase } = music.read();
   // sound on is an explicit opt-in, so the headbang runs even with reduced motion; it pauses while hovering a topic
   const fb = window.__forceBang; // test hook: { intensity, bpm }
   if (fb) face.setBang(true, fb.intensity, ((performance.now() / 1000) * fb.bpm / 60) % 1);
-  else face.setBang(music.on && !hoverId, Math.min(intensity, openId ? 0.45 : 1), phase);
+  else {
+    // the level eases in: every song starts out just grooving, and heavy parts build up over a few seconds
+    const target = music.on ? Math.min(intensity, openId ? 0.45 : 1) : 0, now = performance.now();
+    const dt = Math.min(0.1, (now - (loop.t || now)) / 1000); loop.t = now;
+    if (music.on && !loop.was) loop.lvl = 0; loop.was = music.on;
+    loop.lvl = (loop.lvl || 0) + (target - (loop.lvl || 0)) * (1 - Math.exp(-dt / (target > (loop.lvl || 0) ? 2.2 : 0.5)));
+    face.setBang(music.on && !hoverId, loop.lvl, phase);
+  }
   document.body.style.setProperty('--beat', music.on ? (Math.pow(1 - phase, 3) * intensity).toFixed(3) : 0);
   $('#bar').style.width = `${(music.progress() * 100).toFixed(2)}%`;
   const eq = document.querySelectorAll('#pl-list [aria-current="true"] .eq b');
   eq.forEach((b, k) => b.style.setProperty('--h', music.on ? Math.abs(Math.sin(phase * Math.PI * 2 + k * 1.3)) * (0.3 + intensity * 0.7) : 0));
   requestAnimationFrame(loop);
-})();
+}
+loop();
 
 renderStatic();
 const deep = location.hash.slice(1); if (sections.some((s) => s.id === deep)) open(deep);

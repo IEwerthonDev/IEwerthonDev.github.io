@@ -3,7 +3,7 @@
 //   synth   – an original riff generated in the browser (no copyright, always available)
 //   file    – an audio file you have the rights to; beat comes from its BPM or live analysis
 //   youtube – licensed playback via the YouTube player; a hand-written section map drives the bang
-import { playlist, fallback } from './playlist.js?v=2612040034';
+import { playlist, fallback } from './playlist.js?v=2612040941';
 
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -89,7 +89,7 @@ class FileTrack {
     if (this.def.bpm) {   // known tempo: phase locked to the clock, intensity from the map or the level
       const beats = (t - (this.def.offset || 0)) * this.def.bpm / 60;
       const intensity = this.def.sections ? mapIntensity(this.def.sections, t) : this._level();
-      return { intensity, phase: intensity < 0.4 ? (beats / 2) % 1 : ((beats % 1) + 1) % 1 };
+      return { intensity, phase: intensity < 0.4 || intensity > 0.78 ? (((beats / 2) % 1) + 1) % 1 : ((beats % 1) + 1) % 1 }; // calm sway and heavy half-time bang every 2 beats; groove nods every beat
     }
     // unknown tempo: low-band onsets estimate the period
     const lvl = this._level(), dt = t - this.prevT; this.prevT = t;
@@ -132,7 +132,7 @@ class YouTubeTrack {
     const t = this.player?.getCurrentTime?.() ?? 0; const playing = this.player?.getPlayerState?.() === 1;
     if (!playing) return { intensity: 0, phase: 0 };
     const beats = (t - (this.def.offset || 0)) * this.def.bpm / 60; const intensity = mapIntensity(this.def.sections || [[0, 0.6]], t);
-    return { intensity, phase: intensity < 0.4 ? (beats / 2) % 1 : ((beats % 1) + 1) % 1 };
+    return { intensity, phase: intensity < 0.4 || intensity > 0.78 ? (((beats / 2) % 1) + 1) % 1 : ((beats % 1) + 1) % 1 }; // calm sway and heavy half-time bang every 2 beats; groove nods every beat
   }
 }
 

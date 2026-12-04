@@ -42,7 +42,7 @@ body.on .name span:first-child { color: color-mix(in srgb, #120E19, var(--purple
 
 .face-wrap { position: absolute; left: 50%; bottom: 0; height: min(96vh, 72vw); aspect-ratio: 1; transform: translateX(-50%); transition: transform .9s var(--ease), height .9s var(--ease), left .9s var(--ease); z-index: 2; }
 .face { position: relative; width: 100%; height: 100%; display: block; -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent 99%); mask-image: linear-gradient(to bottom, #000 80%, transparent 99%); opacity: 0; transition: opacity 1s var(--ease); }
-.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; } /* effects cover the whole stage, centred on the head */
 #fxFront { z-index: 2; }
 .face.ready { opacity: 1; }
 img.face { object-fit: contain; }
