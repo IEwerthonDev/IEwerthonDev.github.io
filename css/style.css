@@ -36,8 +36,10 @@ a:hover { color: #fff; }
 /* ---------- stage ---------- */
 .stage { position: fixed; inset: 0; }
 .name { position: absolute; left: 0; right: 0; top: 13vh; margin: 0; text-align: center; font: 800 clamp(3rem, 10.6vw, 13rem)/.82 var(--display); letter-spacing: -.02em; pointer-events: none; user-select: none; transition: opacity .6s var(--ease), transform .8s var(--ease); }
-.name span { display: block; }
-.name span:first-child { color: #120E19; }
+.name .name-wrap { display: inline-block; text-align: left; }
+.name .name-big { display: block; color: #120E19; }
+/* gamer tag, tucked under the right end of the big name */
+.name .nick { display: block; text-align: right; margin: .3em .1em 0 0; font: 700 clamp(.95rem, 1.85vw, 2.2rem)/1 var(--display); letter-spacing: .06em; color: var(--purple); opacity: .8; }
 body.on .name span:first-child { color: color-mix(in srgb, #120E19, var(--purple-lo) calc(var(--beat) * 100%)); }
 
 .face-wrap { position: absolute; left: 50%; bottom: 0; height: min(96vh, 72vw); aspect-ratio: 1; transform: translateX(-50%); transition: transform .9s var(--ease), height .9s var(--ease), left .9s var(--ease); z-index: 2; }
@@ -151,6 +153,13 @@ body[data-state="open"] .top .role { opacity: 0; }
 .contact-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem; }
 .contact-links a { display: inline-block; padding: .65rem 1.1rem; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--text); font-weight: 500; }
 .contact-links a:hover { border-color: var(--purple); background: var(--purple-lo); }
+.games-title { margin: 2.2rem 0 .8rem; font: 700 1rem/1.2 var(--display); color: var(--muted); }
+.games { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: .5rem; }
+.games div { padding: .7rem .9rem; border: 1px solid var(--line); border-radius: 12px; }
+.games dt { font-size: .78rem; color: var(--muted); }
+.games dd { margin: .2rem 0 0; font-weight: 600; }
+.games dd a { color: var(--text); text-decoration-color: var(--purple); text-underline-offset: .2em; }
+.games dd a:hover { color: var(--purple-hi); }
 
 /* ---------- player ---------- */
 .player { position: fixed; right: clamp(.8rem, 2.5vw, 2rem); bottom: clamp(.8rem, 2vw, 1.6rem); z-index: 40; display: grid; justify-items: end; gap: .6rem; }
@@ -213,6 +222,7 @@ body[data-state="open"] .top .role { opacity: 0; }
   .role { display: none; }
   .top { justify-content: flex-end; }
   .name { top: 10vh; font-size: 11vw; }
+  .name .nick { position: fixed; top: 1.35rem; left: 1.25rem; z-index: 6; margin: 0; font-size: 1.05rem; opacity: .9; }
   .face-wrap { height: auto; width: 112vw; bottom: auto; top: 8vh; }
   .menu { position: absolute; left: 0; right: 0; bottom: 6.3rem; z-index: 4; display: grid; grid-template-columns: 1fr 1fr; gap: .2rem 1rem; padding: 0 1.25rem; transition: opacity .4s; }
   .menu-col, .menu-col.left, .menu-col.right { position: static; transform: none; text-align: left; gap: 1.1rem; }

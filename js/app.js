@@ -1,6 +1,6 @@
-import { content, sections, links } from './content.js?v=2612041220';
-import { Rig } from './rig.js?v=2612041220';
-import { Music, loadYT } from './music.js?v=2612041220';
+import { content, sections, links } from './content.js?v=2612041229';
+import { Rig } from './rig.js?v=2612041229';
+import { Music, loadYT } from './music.js?v=2612041229';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -127,7 +127,9 @@ function fillPanel(id) {
     backstage: () => `<ol class="timeline">${c.backstage.map((b) => `<li><time>${esc(b.when)}</time><div><p>${esc(b.what)}</p>${b.imgs ? `<div class="shots">${b.imgs.map(([f, alt]) => `<a href="assets/backstage/${f}.webp" target="_blank" rel="noopener"><img src="assets/backstage/${f}.webp" alt="${esc(alt)}" loading="lazy"></a>`).join('')}</div>` : ''}</div></li>`).join('')}</ol>`,
     contact: () => `<p class="lead">${esc(c.contact.lead)}</p><a class="mail" href="mailto:${links.email}">${esc(links.email).replace('@', '@<wbr>')}</a>
       <ul class="contact-links"><li>${ext(links.linkedin, 'LinkedIn')}</li><li>${ext(links.github, 'GitHub')}</li>
-      <li><a href="cv/ewerthon-silva-cv-${lang}.pdf" download>${esc(c.contact.cv)}</a></li></ul>`,
+      <li><a href="cv/ewerthon-silva-cv-${lang}.pdf" download>${esc(c.contact.cv)}</a></li></ul>
+      <h3 class="games-title">${esc(c.contact.games)}</h3>
+      <dl class="games">${links.games.map((g) => `<div><dt>${esc(g.k)}</dt><dd>${g.url ? ext(g.url, g.v) : esc(g.v)}</dd></div>`).join('')}</dl>`,
   };
   $('#panel-body').innerHTML = html[id]();
 }

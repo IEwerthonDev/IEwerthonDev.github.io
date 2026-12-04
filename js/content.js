@@ -13,6 +13,13 @@ export const links = {
   email: 'lrewerthon@gmail.com',
   linkedin: 'https://www.linkedin.com/in/ewerthon-silva/',
   github: 'https://github.com/IEwerthonDev',
+  // where to find me playing (nick: SpiralOut)
+  games: [
+    { k: 'Steam', v: 'Spiral Out' },
+    { k: 'Twitch', v: 'spiralout9', url: 'https://www.twitch.tv/spiralout9' },
+    { k: 'Xbox', v: 'SpiralOut9' },
+    { k: 'Riot', v: 'Spiral Out#TOOL' },
+  ],
 };
 
 const shared = {
@@ -124,7 +131,7 @@ export const content = {
     ],
     contact: {
       lead: 'Aberto a vagas de backend, remoto ou em São Paulo, e a conversar sobre PHP, Go e metal progressivo.',
-      email: 'Mandar e-mail', cv: 'Baixar currículo (PDF)',
+      email: 'Mandar e-mail', cv: 'Baixar currículo (PDF)', games: 'Pra jogar junto',
     },
   },
 
@@ -223,7 +230,7 @@ export const content = {
     ],
     contact: {
       lead: 'Open to backend roles, remote or in São Paulo, and always up for a chat about PHP, Go and prog metal.',
-      email: 'Send an email', cv: 'Download résumé (PDF)',
+      email: 'Send an email', cv: 'Download résumé (PDF)', games: 'Play with me',
     },
   },
 };

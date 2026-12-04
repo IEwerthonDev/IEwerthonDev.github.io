@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612041220';
-const V = '?v=2612041220'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612041229';
+const V = '?v=2612041229'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -121,7 +121,7 @@ export class Rig {
       } catch (e) { /* the rig still works without the clips */ }
     }
     // the first frames of each turn and the bang loop are ready before the visitor moves
-    this._prefetch('turnL', 3, 4); this._prefetch('turnR', 3, 4); this._prefetch('bang', 46, 12); this._prefetch('bang', 6, 6); this._prefetch('groove', 2, 2);
+    this._prefetch('turnL', 3, 4); this._prefetch('turnR', 3, 4); this._prefetch('bang', 27, 20); this._prefetch('groove', 2, 2);
   }
   // two textures hold the frames being blended; a frame is uploaded only when it changes
   // frames near the current one are decoded ahead of time into GPU-ready bitmaps (off the main thread),
@@ -318,8 +318,9 @@ export class Rig {
       const B = this.clips.bang;
       if (B.bottomIdx != null) {
         // the beat lands at phase 0.5 on the deepest frame: the head accelerates down into it and eases back up
-        const u = ((I.phase % 1) + 1) % 1, last = B.count - 1;
-        this.bangF = u < 0.5 ? B.bottomIdx * Math.pow(u / 0.5, 1.7) : B.bottomIdx + (last - B.bottomIdx) * (1 - Math.pow(1 - (u - 0.5) / 0.5, 1.7));
+        // eyes stay shut the whole time: down through the shut-eye frames, and back up through the same frames reversed
+        const u = ((I.phase % 1) + 1) % 1, [top, bot] = B.loop || [0, B.bottomIdx];
+        this.bangF = u < 0.5 ? top + (bot - top) * Math.pow(u / 0.5, 1.7) : bot - (bot - top) * (1 - Math.pow(1 - (u - 0.5) / 0.5, 1.7));
       } else this.bangF = ((((I.phase - 0.5 + B.bottom) % 1) + 1) % 1) * B.count;
     }
 

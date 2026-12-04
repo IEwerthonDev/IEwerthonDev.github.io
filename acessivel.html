@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ewerthon Silva · Versão acessível</title>
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <meta name="description" content="Ewerthon Silva, Software Engineer. Versão acessível do portfólio: texto puro, sem animação, mesma informação.">
   <link rel="alternate" type="text/markdown" href="llms.txt">
   <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
@@ -108,7 +111,7 @@
   </div>
   <noscript><p style="padding:1rem">Leia o conteúdo em texto puro: <a href="llms.txt">llms.txt</a>.</p></noscript>
   <script type="module">
-    import { content, sections, links } from './js/content.js?v=2612041220';
+    import { content, sections, links } from './js/content.js?v=2612041229';
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
     let lang = new URLSearchParams(location.search).get('lang') || store.get('lang') || 'pt';
@@ -148,7 +151,7 @@
         stack: () => `<dl>${c.stack.map((r, i) => `<dt>${esc(c.stackLabels[i])}</dt><dd>${r.map(esc).join(', ')}</dd>`).join('')}</dl><p>${esc(c.stackNote)}</p>`,
         projects: () => c.projects.map((p) => `<h3>${esc(p.name)}</h3><p>${esc(p.what)}</p><p class="when">${esc(p.tech)}</p><ul class="links">${[p.url && `<li>${ext(p.url, pt ? `Ver ${p.name} ao vivo` : `See ${p.name} live`)}</li>`, p.repo && `<li>${ext(p.repo, pt ? `Código de ${p.name} no GitHub` : `${p.name} code on GitHub`)}</li>`, p.private && `<li>${pt ? 'Repositório privado' : 'Private repository'}</li>`].filter(Boolean).join('')}</ul>`).join(''),
         backstage: () => `<ol class="timeline">${c.backstage.map((b) => `<li><span class="date">${esc(b.when)}</span><div><p style="margin:0">${esc(b.what)}</p>${b.imgs ? `<div class="shots">${b.imgs.map(([f, alt]) => `<img src="assets/backstage/${f}.webp" alt="${esc(alt)}" loading="lazy">`).join('')}</div>` : ''}</div></li>`).join('')}</ol>`,
-        contact: () => `<p class="lead">${esc(c.contact.lead)}</p><p><a class="mail" href="mailto:${links.email}">${esc(links.email).replace('@', '@<wbr>')}</a></p><ul class="links"><li>${ext(links.linkedin, 'LinkedIn')}</li><li>${ext(links.github, 'GitHub')}</li><li>${ext(pt ? 'cv/ewerthon-silva-cv-pt.pdf' : 'cv/ewerthon-silva-cv-en.pdf', pt ? 'Currículo em PDF' : 'Résumé (PDF)')}</li><li>${ext('llms.txt', c.ui.llms)}</li></ul>`,
+        contact: () => `<p class="lead">${esc(c.contact.lead)}</p><p><a class="mail" href="mailto:${links.email}">${esc(links.email).replace('@', '@<wbr>')}</a></p><ul class="links"><li>${ext(links.linkedin, 'LinkedIn')}</li><li>${ext(links.github, 'GitHub')}</li><li>${ext(pt ? 'cv/ewerthon-silva-cv-pt.pdf' : 'cv/ewerthon-silva-cv-en.pdf', pt ? 'Currículo em PDF' : 'Résumé (PDF)')}</li><li>${ext('llms.txt', c.ui.llms)}</li></ul><h3>${esc(c.contact.games)} (SpiralOut)</h3><ul class="links">${links.games.map((g) => `<li>${esc(g.k)}: ${g.url ? ext(g.url, g.v) : esc(g.v)}</li>`).join('')}</ul>`,
       };
       $('main').innerHTML = sections.map((s) => `<section aria-labelledby="h-${s.id}" id="${s.id}"><h2 id="h-${s.id}">${esc(c.titles[s.id])}</h2><p class="flavour">${esc(c.flavour[s.id])}</p>${S[s.id]()}</section>`).join('')
         + `<footer>${pt ? 'Mesma informação da versão animada, sem movimento e sem som.' : 'Same information as the animated version, with no motion and no sound.'}</footer>`;
