@@ -199,7 +199,7 @@ export class Rig {
         if (this.prevPhase < 0.5 && I.phase >= 0.5) this.fx.hit(I.bang);
       } else { // groove: eyes closed, nodding along
         const nod = Math.sin(ph); pitchT = nod * (0.25 + I.bang * 0.9) - 0.05; tyT = Math.max(0, -nod) * 0.01; rollT = Math.sin(ph / 2) * 0.04;
-        frame = I.bang > 0.3 ? 'closed' : frame;
+        frame = I.bang > 0.3 && this.want === 'neutral' ? 'closed' : frame; // with a section open he keeps its face and just nods
       }
       fxMode = heavy ? 'impact' : 'vibe';
     }

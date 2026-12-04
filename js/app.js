@@ -119,7 +119,7 @@ function fillPanel(id) {
     projects: () => c.projects.map((p) => `<article class="project"><h3>${esc(p.name)}</h3><p>${esc(p.what)}</p><span class="tech">${esc(p.tech)}</span>
       <p class="links">${p.url ? ext(p.url, lang === 'pt' ? 'Ver ao vivo ↗' : 'See it live ↗') : ''}${p.repo ? ext(p.repo, lang === 'pt' ? 'Código ↗' : 'Code ↗') : ''}${p.private ? `<span class="private">${lang === 'pt' ? 'Repositório privado' : 'Private repository'}</span>` : ''}</p></article>`).join(''),
     backstage: () => `<ol class="timeline">${c.backstage.map((b) => `<li><time>${esc(b.when)}</time><div><p>${esc(b.what)}</p>${b.imgs ? `<div class="shots">${b.imgs.map(([f, alt]) => `<a href="assets/backstage/${f}.webp" target="_blank" rel="noopener"><img src="assets/backstage/${f}.webp" alt="${esc(alt)}" loading="lazy"></a>`).join('')}</div>` : ''}</div></li>`).join('')}</ol>`,
-    contact: () => `<p class="lead">${esc(c.contact.lead)}</p><a class="mail" href="mailto:${links.email}">${links.email}</a>
+    contact: () => `<p class="lead">${esc(c.contact.lead)}</p><a class="mail" href="mailto:${links.email}">${esc(links.email).replace('@', '@<wbr>')}</a>
       <ul class="contact-links"><li>${ext(links.linkedin, 'LinkedIn')}</li><li>${ext(links.github, 'GitHub')}</li>
       <li><a href="cv/ewerthon-silva-cv-${lang}.pdf" download>${esc(c.contact.cv)}</a></li></ul>`,
   };
@@ -160,7 +160,10 @@ function renderPlaylist() {
   }).filter(Boolean));
   $('#pl-title').textContent = 'Setlist';
   $('#pl-sub').textContent = lang === 'pt' ? 'O que toca no meu fone enquanto eu codo' : 'What plays in my headphones while I code';
-  $('#pl-count').textContent = `${music.tracks.length} ${lang === 'pt' ? 'faixas, no aleatório' : 'tracks, shuffled'}`;
+  const shown = bandFilter ? music.tracks.filter((t) => t.artist === bandFilter).length : music.tracks.length;
+  $('#pl-count').textContent = bandFilter
+    ? (lang === 'pt' ? `${shown} de ${music.tracks.length} faixas` : `${shown} of ${music.tracks.length} tracks`)
+    : `${music.tracks.length} ${lang === 'pt' ? 'faixas, no aleatório' : 'tracks, shuffled'}`;
   $('#pl-shuffle-label').textContent = lang === 'pt' ? 'Embaralhar' : 'Shuffle';
 }
 $('#pl-shuffle').addEventListener('click', () => { music.reshuffle(); renderPlaylist(); updatePlayerUI(); });

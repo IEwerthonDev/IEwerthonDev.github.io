@@ -4,63 +4,154 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Ewerthon Silva · Versão acessível</title>
+  <meta name="description" content="Ewerthon Silva, Software Engineer. Versão acessível do portfólio: texto puro, sem animação, mesma informação.">
   <link rel="alternate" type="text/markdown" href="llms.txt">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Darker+Grotesque:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin>
+  <link href="https://api.fontshare.com/v2/css?f[]=panchang@500,800&f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
   <style>
-    :root { --bg: #F3F5F6; --fg: #16202B; --muted: #4E5D69; --accent: #23675D; }
-    @media (prefers-color-scheme: dark) { :root { --bg: #121C26; --fg: #E7ECEF; --muted: #A6B4BE; --accent: #F0A43A; } }
+    /* The album booklet of the animated site: same black and purple, same type, nothing moves.
+       Side A and side B are the two columns of the main menu. */
+    :root {
+      --black: #000; --ink: #0E0C13; --line: #2A2533; --text: #F1EEF6; --muted: #B3ACC0;
+      --purple: #B28CF5; --purple-hi: #D9C6FF; --purple-lo: #241A3A;
+      --display: 'Panchang', 'Arial Black', sans-serif; --body: 'General Sans', system-ui, sans-serif;
+      color-scheme: dark;
+    }
+    html { font-size: var(--fs, 100%); }
     * { box-sizing: border-box; }
-    body { margin: 0; background: var(--bg); color: var(--fg); font: 400 1.125rem/1.7 'Atkinson Hyperlegible', system-ui, sans-serif; }
-    .wrap { max-width: 44rem; margin: 0 auto; padding: 2rem 1.25rem 5rem; }
-    a { color: var(--accent); text-underline-offset: .18em; }
-    :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-    .bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .8rem; margin-bottom: 2.5rem; }
-    .bar button { font: inherit; font-weight: 700; color: var(--fg); background: none; border: 2px solid var(--fg); border-radius: 999px; padding: .35rem 1rem; cursor: pointer; }
-    h1 { font: 900 3rem/0.95 'Darker Grotesque', sans-serif; margin: 0; }
-    h2 { font: 900 2.2rem/1 'Darker Grotesque', sans-serif; margin: 3rem 0 1rem; padding-top: 1rem; border-top: 2px solid var(--fg); }
-    h3 { font-size: 1.15rem; margin: 1.6rem 0 .2rem; }
-    .muted { color: var(--muted); }
-    nav ul { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; list-style: none; padding: 0; margin: 1.2rem 0 0; }
-    blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 3px solid var(--accent); }
-    dt { font-weight: 700; margin-top: .6rem; } dd { margin: 0; }
-    .shots { display: flex; flex-wrap: wrap; gap: .5rem; margin: .5rem 0 1rem; } .shots img { height: 8rem; width: auto; }
+    body { margin: 0; background: var(--black); color: var(--text); font: 400 1.125rem/1.7 var(--body); -webkit-font-smoothing: antialiased; }
+    a { color: var(--purple-hi); text-underline-offset: .22em; text-decoration-thickness: 1px; }
+    a:hover { text-decoration-thickness: 2px; }
+    :focus-visible { outline: 3px solid var(--purple); outline-offset: 4px; border-radius: 4px; }
+    .skip { position: absolute; left: 1rem; top: -5rem; background: var(--purple-hi); color: #000; padding: .6rem 1rem; border-radius: 8px; font-weight: 600; z-index: 10; }
+    .skip:focus { top: 1rem; }
+
+    .page { display: grid; grid-template-columns: minmax(18rem, 30rem) minmax(0, 1fr); min-height: 100vh; }
+    .cover { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 2rem 2rem 1.5rem; border-right: 1px solid var(--line); overflow: auto; }
+    .portrait { width: 100%; height: auto; max-width: 22rem; aspect-ratio: 5 / 6; object-fit: cover; object-position: top; display: block; margin: 0 auto -2.5rem; }
+    h1 { font: 800 clamp(1.9rem, 3vw, 2.6rem)/1 var(--display); letter-spacing: -.01em; margin: 0; position: relative; }
+    .role { color: var(--muted); margin: .5rem 0 1.6rem; font-size: 1rem; }
+
+    .sides { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin: 0 0 1.8rem; }
+    .side h2 { font: 500 .8rem/1 var(--body); color: var(--purple); margin: 0 0 .7rem; letter-spacing: .02em; }
+    .side ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+    .side a { color: var(--text); text-decoration: none; font-weight: 600; display: inline-block; padding: .1rem 0; border-bottom: 1px solid transparent; }
+    .side a:hover, .side a[aria-current="true"] { color: var(--purple-hi); border-bottom-color: var(--purple); }
+    .side small { display: block; color: var(--muted); font-size: .82rem; font-weight: 400; line-height: 1.3; }
+
+    .controls { margin-top: auto; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; padding-top: 1rem; border-top: 1px solid var(--line); }
+    .controls .label { color: var(--muted); font-size: .9rem; margin-right: .2rem; }
+    .btn { font: 600 .95rem/1 var(--body); color: var(--text); background: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: .6rem .95rem; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+    .btn:hover { border-color: var(--purple); }
+    .btn[aria-pressed="true"] { background: var(--purple-lo); border-color: var(--purple); color: #fff; }
+    .size { display: inline-flex; gap: .3rem; }
+    .size .btn { min-width: 44px; justify-content: center; }
+
+    main { padding: 3rem clamp(1.25rem, 5vw, 4.5rem) 6rem; max-width: 50rem; }
+    section { padding: 2.2rem 0 1.2rem; border-top: 1px solid var(--line); scroll-margin-top: 1rem; }
+    section:first-of-type { border-top: 0; padding-top: 0; }
+    .kicker { color: var(--purple); font-size: .95rem; margin: 0 0 .3rem; }
+    section > h2 { font: 800 clamp(2rem, 4vw, 3rem)/1 var(--display); margin: 0 0 .4rem; }
+    .flavour { color: var(--muted); margin: 0 0 1.6rem; font-style: italic; }
+    .lead { font-size: 1.3rem; line-height: 1.5; font-weight: 500; }
+    h3 { font: 600 1.25rem/1.3 var(--body); margin: 2rem 0 .1rem; }
+    .when { color: var(--muted); margin: 0 0 .7rem; font-size: 1rem; }
+    .stats { display: flex; flex-wrap: wrap; gap: .6rem; list-style: none; padding: 0; margin: .4rem 0 1rem; }
+    .stats li { background: var(--ink); border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem; }
+    .stats strong { display: block; font: 800 1.05rem/1.2 var(--display); color: var(--purple-hi); }
+    .stats span { color: var(--muted); font-size: .9rem; }
+    ul.points { padding-left: 1.2rem; } ul.points li { margin: .35rem 0; } ul.points li::marker { color: var(--purple); }
+    blockquote { margin: 1.4rem 0; padding: .2rem 0 .2rem 1.1rem; border-left: 3px solid var(--purple); }
+    blockquote p { margin: .2rem 0; } blockquote .who { color: var(--muted); font-size: .95rem; }
+    dl { margin: 0; } dt { font-weight: 600; margin-top: 1rem; color: var(--purple-hi); } dd { margin: .15rem 0 0; }
+    .links { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; margin: .4rem 0 0; padding: 0; list-style: none; }
+    .timeline { list-style: none; padding: 0; margin: 0; }
+    .timeline > li { display: grid; grid-template-columns: 7.5rem 1fr; gap: 1rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+    .timeline > li:first-child { border-top: 0; }
+    .timeline .date { color: var(--purple); font-weight: 600; }
+    .shots { display: flex; flex-wrap: wrap; gap: .5rem; margin: .7rem 0 0; }
+    .shots img { height: 9rem; width: auto; border-radius: 8px; border: 1px solid var(--line); }
+    .mail { font: 800 clamp(1.1rem, 2.6vw, 1.8rem)/1.2 var(--display); color: #fff; overflow-wrap: anywhere; text-decoration-color: var(--purple); }
+    footer { color: var(--muted); font-size: .95rem; margin-top: 3rem; }
+
+    @media (max-width: 860px) {
+      .page { grid-template-columns: 1fr; }
+      .cover { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 1.25rem; }
+      .portrait { max-width: 15rem; margin-bottom: -1.8rem; }
+      main { padding-top: 2rem; }
+      .timeline > li { grid-template-columns: 1fr; gap: .2rem; }
+    }
+    @media (prefers-contrast: more) { :root { --muted: #DDD7E6; --line: #6B6378; } }
+    @media (forced-colors: active) { .btn[aria-pressed="true"] { outline: 2px solid; } }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="bar">
-      <a id="back" href="./"></a>
-      <span><button id="lang" type="button"></button> <a id="llms" href="llms.txt"></a></span>
-    </div>
-    <main id="main"></main>
+  <a class="skip" href="#main" id="skip">Pular pro conteúdo</a>
+  <div class="page">
+    <header class="cover">
+      <img class="portrait" src="assets/still.webp" width="600" height="720" alt="">
+      <h1 id="name"></h1>
+      <p class="role" id="role"></p>
+      <nav id="nav"></nav>
+      <div class="controls">
+        <span class="label" id="size-label"></span>
+        <span class="size" role="group" id="size-group">
+          <button class="btn" type="button" data-size="100%">A</button>
+          <button class="btn" type="button" data-size="115%">A+</button>
+          <button class="btn" type="button" data-size="130%">A++</button>
+        </span>
+        <button class="btn" id="lang" type="button"></button>
+        <a class="btn" id="back" href="./"></a>
+      </div>
+    </header>
+    <main id="main" tabindex="-1"></main>
   </div>
-  <noscript><div class="wrap"><p>Leia o conteúdo em texto puro: <a href="llms.txt">llms.txt</a>.</p></div></noscript>
+  <noscript><p style="padding:1rem">Leia o conteúdo em texto puro: <a href="llms.txt">llms.txt</a>.</p></noscript>
   <script type="module">
     import { content, sections, links } from './js/content.js';
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    let lang = new URLSearchParams(location.search).get('lang') || (() => { try { return localStorage.getItem('lang'); } catch { return null; } })() || 'pt';
+    const store = { get: (k) => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+    let lang = new URLSearchParams(location.search).get('lang') || store.get('lang') || 'pt';
+    const $ = (id) => document.getElementById(id);
+
+    function setSize(v) {
+      document.documentElement.style.setProperty('--fs', v); store.set('a11y-size', v);
+      document.querySelectorAll('[data-size]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.size === v)));
+    }
+    document.querySelectorAll('[data-size]').forEach((b) => b.addEventListener('click', () => setSize(b.dataset.size)));
+    setSize(store.get('a11y-size') || '100%');
+
     function render() {
-      const c = content[lang]; document.documentElement.lang = c.lang;
-      document.getElementById('back').textContent = c.ui.back3d;
-      document.getElementById('llms').textContent = c.ui.llms;
-      const L = document.getElementById('lang'); L.textContent = c.ui.switchLang; L.setAttribute('aria-label', c.ui.switchLangLabel);
+      const c = content[lang], pt = lang === 'pt'; document.documentElement.lang = c.lang;
+      document.title = `${c.name} · ${c.ui.simple}`;
+      $('name').textContent = c.name; $('role').textContent = c.role;
+      $('back').textContent = c.ui.back3d; $('skip').textContent = pt ? 'Pular pro conteúdo' : 'Skip to content';
+      $('size-label').textContent = pt ? 'Tamanho do texto' : 'Text size';
+      $('size-group').setAttribute('aria-label', pt ? 'Tamanho do texto' : 'Text size');
+      const L = $('lang'); L.textContent = c.ui.switchLang; L.setAttribute('aria-label', c.ui.switchLangLabel);
+      document.querySelector('.portrait').alt = pt ? 'Ilustração do Ewerthon em estilo mangá: cabelo crespo roxo com degradê escuro, barbicha longa, piercing na sobrancelha e argola na orelha.' : 'Manga-style illustration of Ewerthon: purple coiled hair with a dark fade, long goatee, eyebrow piercing and a hoop earring.';
+
+      // Side A / side B: the left and right columns of the animated menu
+      const half = Math.ceil(sections.length / 2), A = sections.filter((s) => s.angle > 90 && s.angle < 270), B = sections.filter((s) => !(s.angle > 90 && s.angle < 270));
+      const side = (title, list) => `<div class="side"><h2>${title}</h2><ol>${list.map((s) => `<li><a href="#${s.id}">${esc(c.titles[s.id])}<small>${esc(c.subs[s.id])}</small></a></li>`).join('')}</ol></div>`;
+      $('nav').setAttribute('aria-label', pt ? 'Seções' : 'Sections');
+      $('nav').innerHTML = `<div class="sides">${side(pt ? 'Lado A' : 'Side A', A.length ? A : sections.slice(0, half))}${side(pt ? 'Lado B' : 'Side B', B.length ? B : sections.slice(half))}</div>`;
+
       const ext = (u, t) => `<a href="${esc(u)}">${esc(t)}</a>`;
       const S = {
-        about: () => `<p>${esc(c.about.lead)}</p>${c.about.body.map((p) => `<p>${esc(p)}</p>`).join('')}${c.about.quotes.map((q) => `<blockquote><p>“${esc(q.text)}”</p><p class="muted">${esc(q.who)}</p></blockquote>`).join('')}`,
-        experience: () => c.experience.map((j) => `<h3>${esc(j.role)}, ${esc(j.org)}</h3><p class="muted">${esc(j.when)}</p><ul>${j.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`).join('') + `<p>${esc(c.education)}</p>`,
+        about: () => `<p class="lead">${esc(c.about.lead)}</p>${c.about.body.map((p) => `<p>${esc(p)}</p>`).join('')}${c.about.quotes.map((q) => `<blockquote><p>“${esc(q.text)}”</p><p class="who">${esc(q.who)}</p></blockquote>`).join('')}`,
+        experience: () => c.experience.map((j) => `<h3>${esc(j.role)} · ${esc(j.org)}</h3><p class="when">${esc(j.when)}</p>${j.highlights ? `<ul class="stats">${j.highlights.map(([n, l]) => `<li><strong>${esc(n)}</strong><span>${esc(l)}</span></li>`).join('')}</ul>` : ''}<ul class="points">${j.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>`).join('') + `<p>${esc(c.education)}</p>`,
         stack: () => `<dl>${c.stack.map((r, i) => `<dt>${esc(c.stackLabels[i])}</dt><dd>${r.map(esc).join(', ')}</dd>`).join('')}</dl><p>${esc(c.stackNote)}</p>`,
-        projects: () => c.projects.map((p) => `<h3>${esc(p.name)}</h3><p>${esc(p.what)}</p><p class="muted">${esc(p.tech)}</p><p>${[p.url && ext(p.url, lang === 'pt' ? 'Ver ao vivo' : 'See it live'), p.repo && ext(p.repo, lang === 'pt' ? 'Código no GitHub' : 'Code on GitHub'), p.private && (lang === 'pt' ? 'Repositório privado' : 'Private repository')].filter(Boolean).join(' · ')}</p>`).join(''),
-        backstage: () => `<ul>${c.backstage.map((b) => `<li><strong>${esc(b.when)}:</strong> ${esc(b.what)}${b.imgs ? `<div class="shots">${b.imgs.map(([f, alt]) => `<img src="assets/backstage/${f}.webp" alt="${esc(alt)}" loading="lazy">`).join('')}</div>` : ''}</li>`).join('')}</ul>`,
-        contact: () => `<p>${esc(c.contact.lead)}</p><ul><li>E-mail: <a href="mailto:${links.email}">${links.email}</a></li><li>${ext(links.linkedin, 'LinkedIn')}</li><li>${ext(links.github, 'GitHub')}</li></ul>`,
+        projects: () => c.projects.map((p) => `<h3>${esc(p.name)}</h3><p>${esc(p.what)}</p><p class="when">${esc(p.tech)}</p><ul class="links">${[p.url && `<li>${ext(p.url, pt ? `Ver ${p.name} ao vivo` : `See ${p.name} live`)}</li>`, p.repo && `<li>${ext(p.repo, pt ? `Código de ${p.name} no GitHub` : `${p.name} code on GitHub`)}</li>`, p.private && `<li>${pt ? 'Repositório privado' : 'Private repository'}</li>`].filter(Boolean).join('')}</ul>`).join(''),
+        backstage: () => `<ol class="timeline">${c.backstage.map((b) => `<li><span class="date">${esc(b.when)}</span><div><p style="margin:0">${esc(b.what)}</p>${b.imgs ? `<div class="shots">${b.imgs.map(([f, alt]) => `<img src="assets/backstage/${f}.webp" alt="${esc(alt)}" loading="lazy">`).join('')}</div>` : ''}</div></li>`).join('')}</ol>`,
+        contact: () => `<p class="lead">${esc(c.contact.lead)}</p><p><a class="mail" href="mailto:${links.email}">${esc(links.email).replace('@', '@<wbr>')}</a></p><ul class="links"><li>${ext(links.linkedin, 'LinkedIn')}</li><li>${ext(links.github, 'GitHub')}</li><li>${ext(pt ? 'cv/ewerthon-silva-cv-pt.pdf' : 'cv/ewerthon-silva-cv-en.pdf', pt ? 'Currículo em PDF' : 'Résumé (PDF)')}</li><li>${ext('llms.txt', c.ui.llms)}</li></ul>`,
       };
-      document.getElementById('main').innerHTML = `<h1>${esc(c.name)}</h1><p class="muted">${esc(c.role)}</p>
-        <nav aria-label="${lang === 'pt' ? 'Seções' : 'Sections'}"><ul>${sections.map((s) => `<li><a href="#${s.id}">${esc(c.titles[s.id])}</a></li>`).join('')}</ul></nav>
-        ${sections.map((s) => `<section aria-labelledby="${s.id}"><h2 id="${s.id}">${esc(c.titles[s.id])}</h2>${S[s.id]()}</section>`).join('')}`;
+      $('main').innerHTML = sections.map((s) => `<section aria-labelledby="h-${s.id}" id="${s.id}"><h2 id="h-${s.id}">${esc(c.titles[s.id])}</h2><p class="flavour">${esc(c.flavour[s.id])}</p>${S[s.id]()}</section>`).join('')
+        + `<footer>${pt ? 'Mesma informação da versão animada, sem movimento e sem som.' : 'Same information as the animated version, with no motion and no sound.'}</footer>`;
     }
-    document.getElementById('lang').addEventListener('click', () => { lang = lang === 'pt' ? 'en' : 'pt'; try { localStorage.setItem('lang', lang); } catch {} render(); });
+    $('lang').addEventListener('click', () => { lang = lang === 'pt' ? 'en' : 'pt'; store.set('lang', lang); render(); $('lang').focus(); });
     render();
+    if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
   </script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-// Single source of truth for every text on the site (3D page, accessible page and llms.txt).
+// Single source of truth for every text on the site (animated page, accessible page and llms.txt).
 // Positions: angle in degrees around the head (0 = right, 90 = up), used for label placement and head yaw/pitch.
 export const sections = [
   { id: 'about',      angle: 150, expression: 'smile',     fx: 'glow' },
@@ -41,7 +41,7 @@ export const content = {
       hint: 'Passe o mouse num assunto. Ligue o som pra ver o bate-cabeça.',
       hintTouch: 'Toque num assunto. Ligue o som pra ver o bate-cabeça.',
       skins: 'Trocar visual', loading: 'Montando o palco',
-      back3d: 'Voltar pra versão 3D', llms: 'llms.txt (texto puro pra IAs)',
+      back3d: 'Voltar pra versão animada', llms: 'llms.txt (texto puro pra IAs)',
       nowPlaying: 'Tocando agora',
     },
     titles: {
@@ -140,7 +140,7 @@ export const content = {
       hint: 'Hover a topic. Turn the sound on to see the headbanging.',
       hintTouch: 'Tap a topic. Turn the sound on to see the headbanging.',
       skins: 'Change look', loading: 'Setting up the stage',
-      back3d: 'Back to the 3D version', llms: 'llms.txt (plain text for AIs)',
+      back3d: 'Back to the animated version', llms: 'llms.txt (plain text for AIs)',
       nowPlaying: 'Now playing',
     },
     titles: {
