@@ -173,7 +173,7 @@ body[data-state="open"] .top .role { opacity: 0; }
 .playlist header { display: flex; justify-content: space-between; align-items: center; padding: .8rem .8rem .6rem 1rem; border-bottom: 1px solid var(--line); }
 .playlist header strong { font: 800 .95rem/1 var(--display); display: block; }
 .pl-sub { display: block; font-size: .78rem; color: var(--muted); margin-top: .3rem; }
-.bands { display: flex; gap: .35rem; padding: .6rem .8rem; overflow-x: auto; scrollbar-width: none; border-bottom: 1px solid var(--line); }
+.bands { display: flex; gap: .35rem; padding: .6rem .8rem; flex-wrap: wrap; border-bottom: 1px solid var(--line); }
 .bands button { flex: none; font: 500 .76rem/1 var(--body); color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: .38rem .62rem; cursor: pointer; }
 .bands button:hover { color: #fff; }
 .bands button[aria-pressed="true"] { color: #120B20; background: var(--purple); border-color: var(--purple); }
