@@ -1,7 +1,7 @@
-import { content, sections, links } from './content.js?v=2612041809';
-import { Rig } from './rig.js?v=2612041809';
-import { Music, loadYT } from './music.js?v=2612041809';
-import { initExtras } from './extras.js?v=2612041809';
+import { content, sections, links } from './content.js?v=2612041814';
+import { Rig } from './rig.js?v=2612041814';
+import { Music, loadYT } from './music.js?v=2612041814';
+import { initExtras } from './extras.js?v=2612041814';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -121,9 +121,11 @@ function watchPreviews() {
   previewObserver?.disconnect();
   const videos = [...document.querySelectorAll('#panel-body video.preview')];
   if (!videos.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const timers = new Map();
   previewObserver = new IntersectionObserver((entries) => {
     for (const e of entries) {
-      if (e.isIntersecting) e.target.play().catch(() => {});
+      clearTimeout(timers.get(e.target));
+      if (e.isIntersecting) timers.set(e.target, setTimeout(() => e.target.play().catch(() => {}), 1400));
       else e.target.pause();
     }
   }, { threshold: 0.4 });
@@ -143,7 +145,7 @@ function fillPanel(id) {
     // each project is a Path of Exile item; rarity says how much weight it carries
     projects: () => `<div class="items">${c.projects.map((p, i) => `${p.rarity === 'magic' && c.projects[i - 1]?.rarity !== 'magic' ? `<h3 class="relics">${lang === 'pt' ? 'Relíquias de estudo' : 'Study relics'}</h3>` : ''}<article class="uitem" data-rarity="${esc(p.rarity || 'unique')}">
       <header><h3>${esc(p.name)}</h3><span class="base">${esc(p.base || '')}</span></header>
-      ${p.preview ? `<video class="preview" src="assets/previews/${p.preview}.mp4" poster="assets/previews/${p.preview}.jpg" muted loop playsinline preload="none" aria-label="${esc((lang === 'pt' ? 'Prévia em vídeo de ' : 'Video preview of ') + p.name)}"></video>` : ''}
+      ${p.preview ? `<video class="preview" src="assets/previews/${p.preview}.mp4" poster="assets/previews/${p.preview}.jpg" muted loop playsinline preload="none" aria-label="${esc((lang === 'pt' ? 'Prévia em vídeo de ' : 'Video preview of ') + p.name)}"></video>` : p.thumb ? `<img class="preview" src="assets/previews/${p.thumb}.jpg" width="960" height="600" alt="" loading="lazy">` : ''}
       <div class="uitem-body">
         <p class="implicit">${esc(p.what)}</p>
         <hr>
