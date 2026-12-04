@@ -1,7 +1,7 @@
-import { content, sections, links } from './content.js?v=2612041459';
-import { Rig } from './rig.js?v=2612041459';
-import { Music, loadYT } from './music.js?v=2612041459';
-import { initExtras } from './extras.js?v=2612041459';
+import { content, sections, links } from './content.js?v=2612041613';
+import { Rig } from './rig.js?v=2612041613';
+import { Music, loadYT } from './music.js?v=2612041613';
+import { initExtras } from './extras.js?v=2612041613';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -126,8 +126,8 @@ function fillPanel(id) {
       ${j.highlights ? `<div class="metrics">${j.highlights.map(([v, l]) => `<div class="metric"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('')}</div>` : ''}
       <ul>${j.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div></article>`).join('') + `<p class="edu">${esc(c.education)}</p>`,
     stack: () => `<div class="stackgrid">${c.stack.map((row, i) => `<div class="stackrow"><h3>${esc(c.stackLabels[i])}</h3><div class="chips">${row.map((g) => `<span class="chip">${esc(g)}</span>`).join('')}</div></div>`).join('')}</div><p class="note">${esc(c.stackNote)}</p>`,
-    // each project is a unique item, Path of Exile style: name and base type, its stack as affixes, flavour text
-    projects: () => `<div class="items">${c.projects.map((p) => `<article class="uitem">
+    // each project is a Path of Exile item; rarity says how much weight it carries
+    projects: () => `<div class="items">${c.projects.map((p, i) => `${p.rarity === 'magic' && c.projects[i - 1]?.rarity !== 'magic' ? `<h3 class="relics">${lang === 'pt' ? 'Relíquias de estudo' : 'Study relics'}</h3>` : ''}<article class="uitem" data-rarity="${esc(p.rarity || 'unique')}">
       <header><h3>${esc(p.name)}</h3><span class="base">${esc(p.base || '')}</span></header>
       <div class="uitem-body">
         <p class="implicit">${esc(p.what)}</p>
