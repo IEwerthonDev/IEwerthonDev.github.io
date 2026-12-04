@@ -1,0 +1,34 @@
+{
+ "size": 1024,
+ "head": {
+  "cx": 512,
+  "cy": 420,
+  "rx": 330,
+  "ry": 380
+ },
+ "goatee": {
+  "box": [
+   336,
+   832,
+   668,
+   1021
+  ],
+  "pivot": [
+   512,
+   846
+  ]
+ },
+ "hairTop": 14,
+ "expressions": [
+  "neutral",
+  "smile",
+  "excited",
+  "skeptical",
+  "laugh",
+  "scream",
+  "closed",
+  "half",
+  "lookL",
+  "lookR"
+ ]
+}
