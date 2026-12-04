@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612041031';
-const V = '?v=2612041031'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612041111';
+const V = '?v=2612041111'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -329,14 +329,17 @@ export class Rig {
       setW(wh); this._draw(this.grid.big, this.box.full, 1, this.tex.hair, null, 1, rig);
     }
     if (cover > 0) {
-      const name = vname, clip = this.clips[name], f = (Math.sign(this.vid) === this.vidSide ? va : 0) * (clip.count - 1), k = Math.min(clip.count - 2, Math.floor(f));
-      const A = this._vidFrame(0, name, k), B = this._vidFrame(1, name, k + 1);
+      const name = vname, clip = this.clips[name], v = Math.sign(this.vid) === this.vidSide ? va : 0;
+      // every frame sits at its real place in the motion (prog), so the head speed follows the mouse evenly
+      let f; if (clip.prog) { const P = clip.prog; let k0 = 0; while (k0 < P.length - 2 && P[k0 + 1] <= v) k0++; f = k0 + clamp((v - P[k0]) / Math.max(1e-4, P[k0 + 1] - P[k0]), 0, 1); } else f = v * (clip.count - 1);
+      const k = Math.min(clip.count - 2, Math.floor(f));
+      const A = this._vidFrame(k & 1, name, k), B = this._vidFrame((k + 1) & 1, name, k + 1); // neighbours in alternating slots: one upload per step
       setW({ yaw: 0, pitch: 0, roll: 0, squash: 1, tx: 0, ty: 0 });
       this._draw(this.grid.quad, this.box.full, 0, A, B, f - k, cover);
     }
     if (bc > 0 && this.clips.bang) {
       const n = this.clips.bang.count, f = this.bangF || 0, k = this.grooveK >= 0 ? this.grooveK : Math.floor(f) % n;
-      const A = this._vidFrame(0, 'bang', k), B = this._vidFrame(1, 'bang', (k + 1) % n);
+      const A = this._vidFrame(k & 1, 'bang', k), B = A; // hard cuts: only the shown frame is uploaded
       setW({ yaw: 0, pitch: 0, roll: 0, squash: 1, tx: 0, ty: 0 });
       const gy = this.grooveK >= 0 ? this.grooveDy : 0, bf = this.box.full;
       this._draw(this.grid.quad, [bf[0], bf[1] + gy, bf[2], bf[3] + gy], 0, A, B, 0, bc); // hard cuts: blending fast-moving drawn frames ghosts the face
