@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612032341';
-const V = '?v=2612032341'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612040007';
+const V = '?v=2612040007'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -87,14 +87,11 @@ export class Rig {
       this.pivot = [cfg.goatee.pivot[0] / N, cfg.goatee.pivot[1] / N];
       this.tex = {};
       const jobs = [['body', 'body'], ['hair', 'hair'], ['goatee_neutral', 'goatee_neutral'], ...EXPR.map((e) => [`head_${e}`, `head_${e}`])];
-      if (cfg.turn) {
-        jobs.push(['head_turnL', 'head_turnL'], ['head_turnR', 'head_turnR'], ['hair_turnL', 'hair_turnL'], ['hair_turnR', 'hair_turnR']);
-        this.turn = cfg.turn; const gl = this.gl;
-        const buf = (a) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return b; };
-        this.grid.big.dl = buf(cfg.turn.L); this.grid.big.dr = buf(cfg.turn.R);
-      }
       await Promise.all(jobs.map(([k, f]) => this._load(`${base}${f}.webp${V}`).then((t) => { this.tex[k] = t; })));
     });
+    // real turns: frames of the drawing turning, scrubbed by the mouse (loaded after the first paint)
+    this.clips = {}; this.vidTex = [null, null]; this.vidKey = ['', ''];
+    this.ready.then(() => this._loadClips(base.replace(/rig\/$/, 'turn/')));
     // resize the drawing buffers only once the size settles (the face animates its size when a section
     // opens; reallocating three canvases every frame of that transition stalls some GPUs)
     this._resize(); let rt = 0;
@@ -110,6 +107,25 @@ export class Rig {
   /** a short performed reaction when a section is opened */
   react(kind) { this.reaction = { kind, t: 0 }; this.fx.burst(kind); }
   setBang(active, intensity, phase) { this.in.active = active; this.in.bangT = active ? intensity : 0; this.in.phase = phase; }
+
+  async _loadClips(dir) {
+    for (const name of ['turnL', 'turnR', 'bang']) {
+      try {
+        const meta = await fetch(`${dir}${name}.json${V}`).then((r) => (r.ok ? r.json() : null)); if (!meta) continue;
+        const imgs = await Promise.all(Array.from({ length: meta.count }, (_, k) => new Promise((res, rej) => { const im = new Image(); im.decoding = 'async'; im.onload = () => (im.decode ? im.decode().then(() => res(im), () => res(im)) : res(im)); im.onerror = rej; im.src = `${dir}${name}_${String(k).padStart(2, '0')}.webp${V}`; })));
+        this.clips[name] = { ...meta, imgs };
+      } catch (e) { /* the rig still works without the clips */ }
+    }
+  }
+  // two textures hold the frames being blended; a frame is uploaded only when it changes
+  _vidFrame(slot, name, k) {
+    const key = `${name}:${k}`; if (this.vidKey[slot] === key) return this.vidTex[slot];
+    const gl = this.gl; let t = this.vidTex[slot];
+    if (!t) { t = this.vidTex[slot] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
+    gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.clips[name].imgs[k]);
+    this.vidKey[slot] = key; return t;
+  }
 
   // ---------- internals ----------
   _grid(nx, ny) {
@@ -238,7 +254,7 @@ export class Rig {
     // springs: head is snappy and slightly bouncy, hair and goatee lag behind it
     const kH = heavy ? 900 : 110, cH = heavy ? 48 : 16;
     const NEUTRALS = ['neutral', 'lookL', 'lookR', 'half', 'closed'];
-    const cap = (exprOn || heavy || I.active || !NEUTRALS.includes(frame)) ? 0.46 : 1;
+    const cap = (exprOn || heavy || I.active || !NEUTRALS.includes(frame)) ? 0.14 : 1;
     const yaw = spring(s.yaw, clamp(yawT, -cap, cap), kH, cH, dt), pitch = spring(s.pitch, clamp(pitchT, -1.6, 1.2), kH, cH, dt);
     const roll = spring(s.roll, rollT, kH, cH, dt), ty = spring(s.ty, tyT, kH, cH, dt);
     const hy = spring(s.hy, yaw, 260, 14, dt), hp = spring(s.hp, pitch, 260, 13, dt), hty = spring(s.hty, ty, 300, 12, dt);
@@ -246,13 +262,15 @@ export class Rig {
     const ax = (s.yaw.v - (this._pv?.y ?? 0)) / dt, ay = (s.pitch.v - (this._pv?.p ?? 0)) / dt; this._pv = { y: s.yaw.v, p: s.pitch.v };
     spring(s.ga, -roll * 0.6, 70, 4.5, dt); s.ga.v += -ax * 0.0009 * dt * 60; s.ga.x = clamp(s.ga.x, -0.45, 0.45);
     spring(s.gs, 0, 90, 6, dt); s.gs.v += ay * 0.0006 * dt * 60; s.gs.x = clamp(s.gs.x, -0.15, 0.25);
-    this.w = { yaw, pitch, roll, squash, tx: yaw * 0.004, ty, turn: this.turn ? clamp(yaw, -1, 1) : 0 };
-    this.wh = { yaw: hy, pitch: hp, roll, squash: squash * (1 + (hty - ty) * 1.5), tx: hy * 0.004, ty: hty, turn: this.turn ? clamp(hy, -1, 1) : 0 };
-    // past half way the front drawing hands over to the turned one; both sit on the same geometry there,
-    // so the swap is a matched cut. Hysteresis keeps it from flickering at the threshold.
-    const fam = (cur, v) => { const a = Math.abs(v); if (!this.turn || R) return 0; if (cur === 0 && a > 0.56) return Math.sign(v); if (cur !== 0 && (a < 0.44 || Math.sign(v) !== cur)) return 0; return cur; };
-    this.fam = NEUTRALS.includes(frame) && !heavy && !I.active ? fam(this.fam, this.w.turn) : 0; this.hfam = fam(this.hfam, this.wh.turn);
-    if (this.fam) frame = this.fam < 0 ? 'turnL' : 'turnR';
+    // turning is done by the drawn frames (below); the mesh only adds a hint of yaw at the front
+    const vidOk = NEUTRALS.includes(frame) && !heavy && !I.active && !R;
+    this.w = { yaw: vidOk ? 0 : yaw, pitch, roll, squash, tx: 0, ty, turn: 0 };
+    this.wh = { ...this.w, squash: squash * (1 + (hty - ty) * 0.6), ty: ty + (hty - ty) * 0.35 }; // hair stays on the head
+    this.vid = vidOk && this.clips[yaw < 0 ? 'turnL' : 'turnR'] ? clamp(yaw, -1, 1) : 0;
+    // headbang: the drawn loop, its frame chosen by the beat phase so the bottom of the nod lands on the beat
+    const bangOn = heavy && this.clips.bang && !R;
+    this.bangCover = clamp((this.bangCover || 0) + (bangOn ? 1 : -1) * dt / 0.12, 0, 1);
+    if (this.clips.bang) { const B = this.clips.bang; this.bangF = ((((I.phase - 0.5 + B.bottom) % 1) + 1) % 1) * B.count; }
 
     // frame swap with a very short dissolve (anime-like: reads as a cut, never as a slideshow)
     if (frame !== this.expr) { const quick = ['closed', 'half'].includes(frame) || ['closed', 'half'].includes(this.expr) || heavy; this.prevTex = this.expr; this.expr = frame; this.mix = quick ? 1 : 0; }
@@ -272,19 +290,28 @@ export class Rig {
     const setW = (o) => { gl.uniform4f(this.u.uWarp, o.yaw, o.pitch, o.roll, o.squash); gl.uniform2f(this.u.uT, o.tx, o.ty); };
     setW({ yaw: 0, pitch: 0, roll: 0, squash: 1, tx: 0, ty: 0 });
     this._draw(this.grid.quad, this.box.full, 0, this.tex.body);
-    setW(w); gl.uniform1f(this.u.uTurn, w.turn || 0);
-    // goatee goes under the head: the chin of each frame covers its top, the rest hangs free
-    gl.uniform4f(this.u.uG, this.s.ga.x, this.s.gs.x, this.pivot[0], this.pivot[1]); gl.uniform2f(this.u.uChin, chin[0] - this.pivot[0], chin[1] - this.pivot[1]);
-    const pa = this.prevTex || this.expr, pb = this.expr;
-    this._draw(this.grid.big, this.box.full, 1, this.tex[`head_${pa}`], this.tex[`head_${pb}`], this.mix, 1, pa in TURNED ? 1 : 0, pb in TURNED ? 1 : 0);
-    // the hanging goatee rides on top; the turned drawings carry their own
-    const gA = (pa in TURNED) ? 0 : 1, gB = (pb in TURNED) ? 0 : 1, gk = gA + (gB - gA) * this.mix;
-    if (gk > 0.01) this._draw(this.grid.goat, this.box.goat, 2, this.tex.goatee_neutral, null, 1, gk);
-    setW(wh); gl.uniform1f(this.u.uTurn, wh.turn || 0);
-    const hk = this.hfam ? (this.hfam < 0 ? 'hair_turnL' : 'hair_turnR') : 'hair';
-    if (hk !== this.hairK) { this.hairPrev = this.hairK || hk; this.hairK = hk; this.hairMix = 0; }
-    this.hairMix = Math.min(1, (this.hairMix ?? 1) + 1 / 5);
-    const ho = (k) => (k === 'hair' ? 0 : 1);
-    this._draw(this.grid.big, this.box.full, 1, this.tex[this.hairPrev], this.tex[this.hairK], this.hairMix, 1, ho(this.hairPrev), ho(this.hairK));
+    // how much the drawn turn covers the rig (fades in over the first few degrees)
+    const va = Math.abs(this.vid), cover = va < 0.004 ? 0 : Math.min(1, va / 0.07), bc = this.bangCover || 0, rig = 1 - Math.max(cover, bc);
+    gl.uniform1f(this.u.uTurn, 0);
+    if (rig > 0.001) {
+      setW(w);
+      gl.uniform4f(this.u.uG, this.s.ga.x, this.s.gs.x, this.pivot[0], this.pivot[1]); gl.uniform2f(this.u.uChin, chin[0] - this.pivot[0], chin[1] - this.pivot[1]);
+      const pa = this.prevTex || this.expr, pb = this.expr;
+      this._draw(this.grid.big, this.box.full, 1, this.tex[`head_${pa}`], this.tex[`head_${pb}`], this.mix, rig);
+      this._draw(this.grid.goat, this.box.goat, 2, this.tex.goatee_neutral, null, 1, rig);
+      setW(wh); this._draw(this.grid.big, this.box.full, 1, this.tex.hair, null, 1, rig);
+    }
+    if (cover > 0) {
+      const clip = this.clips[this.vid < 0 ? 'turnL' : 'turnR'], f = va * (clip.count - 1), k = Math.min(clip.count - 2, Math.floor(f));
+      const name = this.vid < 0 ? 'turnL' : 'turnR', A = this._vidFrame(0, name, k), B = this._vidFrame(1, name, k + 1);
+      setW({ yaw: 0, pitch: 0, roll: 0, squash: 1, tx: 0, ty: 0 });
+      this._draw(this.grid.quad, this.box.full, 0, A, B, f - k, cover);
+    }
+    if (bc > 0 && this.clips.bang) {
+      const n = this.clips.bang.count, f = this.bangF || 0, k = Math.floor(f) % n;
+      const A = this._vidFrame(0, 'bang', k), B = this._vidFrame(1, 'bang', (k + 1) % n);
+      setW({ yaw: 0, pitch: 0, roll: 0, squash: 1, tx: 0, ty: 0 });
+      this._draw(this.grid.quad, this.box.full, 0, A, B, 0, bc); // hard cuts, like the drawn 12 fps it came from
+    }
   }
 }
