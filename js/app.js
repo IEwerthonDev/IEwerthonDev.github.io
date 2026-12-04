@@ -1,5 +1,5 @@
 import { content, sections, links } from './content.js';
-import { Face } from './face.js';
+import { Rig } from './rig.js';
 import { Music, loadYT } from './music.js';
 
 const $ = (s) => document.querySelector(s);
@@ -15,7 +15,7 @@ if (!content[lang]) lang = 'pt';
 let openId = null, hoverId = null;
 
 const stage = $('#stage'), panel = $('#panel'), lines = $('#lines'), faceWrap = $('#faceWrap');
-const face = new Face($('#face'), { reducedMotion: reduced });
+const face = new Rig($('#face'), { reducedMotion: reduced, fxBack: $('#fxBack'), fxFront: $('#fxFront') });
 const music = new Music({ ytMount: $('#yt') });
 const sideOf = (s) => (Math.cos(s.angle * Math.PI / 180) < 0 ? 'left' : 'right');
 
@@ -81,7 +81,7 @@ function hover(id) {
   stage.dataset.state = id ? 'hover' : 'idle'; light(id);
   if (!id) { face.look(0, 0); face.setExpression('neutral'); return; }
   const s = sections.find((x) => x.id === id), a = s.angle * Math.PI / 180;
-  face.look(Math.cos(a) * 0.9, Math.sin(a) * 0.45); face.setExpression(s.expression);
+  face.look(Math.cos(a) * 0.85, Math.sin(a) * 0.45); face.setExpression(s.expression, s.fx);
 }
 
 // ---------- panel ----------
@@ -91,8 +91,8 @@ function open(id, fromBtn) {
   stage.dataset.state = 'open'; stage.dataset.side = side;
   panel.dataset.side = side; panel.hidden = false; fillPanel(id); panel.scrollTop = 0;
   document.querySelectorAll('.item').forEach((b) => b.setAttribute('aria-expanded', String(b.closest('li').dataset.id === id)));
-  face.setExpression(s.expression);
-  if (mobileMQ.matches) face.look(0, -0.5); else face.look(side === 'right' ? 0.9 : -0.9, -0.1); // he looks at the content
+  face.setExpression(s.expression, s.fx); face.react(s.expression);
+  if (mobileMQ.matches) face.look(0, -0.4); else face.look(side === 'right' ? 0.8 : -0.8, -0.1); // he looks at the content
   requestAnimationFrame(() => requestAnimationFrame(() => panel.classList.add('in')));
   setTimeout(() => $('#panel-title').focus({ preventScroll: true }), reduced ? 0 : 300);
   history.replaceState(null, '', `#${id}`);
