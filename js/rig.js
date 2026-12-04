@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612041008';
-const V = '?v=2612041008'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612041031';
+const V = '?v=2612041031'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -324,7 +324,7 @@ export class Rig {
       }
       // open mouths drop the chin: the goatee hangs from where the chin is in that drawing
       // open mouths: the goatee grows from right under the lower lip (its top is stretched up to meet it)
-      const LIFT = { laugh: 30, scream: 16, excited: 6 }, lA = LIFT[pa] || 0, lB = LIFT[pb] || 0, lift = (lA + (lB - lA) * this.mix) / 1024;
+      const LIFT = { excited: 6 }, lA = LIFT[pa] || 0, lB = LIFT[pb] || 0, lift = (lA + (lB - lA) * this.mix) / 1024;
       const gbx = this.box.goat; this._draw(this.grid.goat, [gbx[0], gbx[1] - lift, gbx[2], gbx[3]], 2, this.tex.goatee_neutral, null, 1, rig);
       setW(wh); this._draw(this.grid.big, this.box.full, 1, this.tex.hair, null, 1, rig);
     }

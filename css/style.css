@@ -154,6 +154,7 @@ body[data-state="open"] .top .role { opacity: 0; }
 
 /* ---------- player ---------- */
 .player { position: fixed; right: clamp(.8rem, 2.5vw, 2rem); bottom: clamp(.8rem, 2vw, 1.6rem); z-index: 40; display: grid; justify-items: end; gap: .6rem; }
+.player:has(.screen:not([hidden])) { gap: 0; justify-items: stretch; width: 22rem; }
 .pill { display: flex; align-items: center; gap: .6rem; padding: .45rem .55rem .45rem .45rem; background: rgb(11 10 14 / .9); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--line); border-radius: 14px; position: relative; }
 .play { width: 2.6rem; height: 2.6rem; border-radius: 10px; border: 0; display: grid; place-items: center; background: var(--purple); color: #120B20; cursor: pointer; transform: scale(calc(1 + var(--beat) * .08)); transition: background .2s; }
 .play:hover { background: var(--purple-hi); }
@@ -166,8 +167,17 @@ body[data-state="open"] .top .role { opacity: 0; }
 .bar i { display: block; height: 100%; width: 0; background: var(--purple); }
 .icon { width: 2.2rem; height: 2.2rem; border: 0; border-radius: 8px; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
 .icon:hover { color: #fff; background: #1A1720; }
-.yt { position: absolute; right: calc(100% + .6rem); bottom: 0; border-radius: 10px; overflow: hidden; border: 1px solid var(--line); background: #000; }
-.yt iframe { display: block; border: 0; width: 160px; height: 90px; }
+/* the video lives on top of the player like a little screen: one card, the controls are its base */
+.screen { order: 0; aspect-ratio: 16 / 9; min-height: 200px; background: #000; border: 1px solid var(--line); border-bottom: 0; border-radius: 14px 14px 0 0; overflow: hidden; position: relative;
+  box-shadow: 0 -10px 40px -18px rgb(167 127 240 / calc(.35 + var(--beat, 0) * .5)); }
+.screen[hidden] { display: none; }
+.screen::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1px rgb(167 127 240 / calc(.15 + var(--beat, 0) * .5)); }
+.screen iframe { display: block; border: 0; width: 100% !important; height: 100% !important; }
+.playlist { order: -1; }
+.player:has(.screen:not([hidden])) .playlist { margin-bottom: .6rem; }
+.pill { order: 1; }
+.player:has(.screen:not([hidden])) .pill { border-radius: 0 0 14px 14px; border-top-color: transparent; background: rgb(11 10 14 / .97); }
+.player:has(.screen:not([hidden])) .now { width: auto; flex: 1; }
 .playlist { width: min(22rem, calc(100vw - 1.6rem)); max-height: min(60vh, 30rem); display: flex; flex-direction: column; background: rgb(11 10 14 / .96); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .playlist[hidden] { display: none; }
 .playlist header { display: flex; justify-content: space-between; align-items: center; padding: .8rem .8rem .6rem 1rem; border-bottom: 1px solid var(--line); }
@@ -223,8 +233,7 @@ body[data-state="open"] .top .role { opacity: 0; }
   .job, .timeline li { grid-template-columns: 1fr; gap: .3rem; }
   .metrics { grid-template-columns: 1fr; }
   .now { width: 8.5rem; }
-  .yt { right: auto; left: 0; bottom: calc(100% + .5rem); }
-  .yt iframe { width: 128px; height: 72px; }
+  .player:has(.screen:not([hidden])) { width: min(22rem, calc(100vw - 1.6rem)); }
 }
 @media (max-width: 760px) and (max-height: 700px) { .face-wrap { width: 92vw; } .item .t { font-size: 1.3rem; } }
 
@@ -234,3 +243,12 @@ body[data-state="open"] .top .role { opacity: 0; }
 .heat-label { display: none; }
 .playlist li button[aria-current="true"] .heat-label, .playlist li button:hover .heat-label { display: block; }
 .playlist li button { padding: .5rem .6rem .55rem; }
+
+/* short desktop screens: the screen sits beside the controls so it never covers the menu */
+@media (min-width: 761px) and (max-height: 860px) {
+  .player:has(.screen:not([hidden])) { width: auto; grid-template-columns: 356px auto; column-gap: .6rem; align-items: end; justify-items: end; }
+  .player:has(.screen:not([hidden])) .screen { grid-column: 1; grid-row: 1 / span 2; width: 356px; border-bottom: 1px solid var(--line); border-radius: 14px; }
+  .player:has(.screen:not([hidden])) .pill { grid-column: 2; grid-row: 2; border-radius: 14px; border-top-color: var(--line); }
+  .player:has(.screen:not([hidden])) .playlist { grid-column: 2; grid-row: 1; }
+  .player:has(.screen:not([hidden])) .now { width: 12.5rem; flex: none; }
+}
