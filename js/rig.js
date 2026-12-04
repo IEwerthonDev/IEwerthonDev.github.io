@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612040033';
-const V = '?v=2612040033'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612040034';
+const V = '?v=2612040034'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -319,7 +319,7 @@ export class Rig {
       const n = this.clips.bang.count, f = this.bangF || 0, k = Math.floor(f) % n;
       const A = this._vidFrame(0, 'bang', k), B = this._vidFrame(1, 'bang', (k + 1) % n);
       setW({ yaw: 0, pitch: 0, roll: 0, squash: 1, tx: 0, ty: 0 });
-      this._draw(this.grid.quad, this.box.full, 0, A, B, f - Math.floor(f), bc); // 24 fps source: neighbours are close, blend them
+      this._draw(this.grid.quad, this.box.full, 0, A, B, 0, bc); // hard cuts: blending fast-moving drawn frames ghosts the face
     }
   }
 }

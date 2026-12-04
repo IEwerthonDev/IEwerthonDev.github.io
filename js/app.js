@@ -1,6 +1,6 @@
-import { content, sections, links } from './content.js?v=2612040033';
-import { Rig } from './rig.js?v=2612040033';
-import { Music, loadYT } from './music.js?v=2612040033';
+import { content, sections, links } from './content.js?v=2612040034';
+import { Rig } from './rig.js?v=2612040034';
+import { Music, loadYT } from './music.js?v=2612040034';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
