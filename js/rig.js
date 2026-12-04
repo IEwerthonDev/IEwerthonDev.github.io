@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612040943';
-const V = '?v=2612040943'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612040946';
+const V = '?v=2612040946'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -227,7 +227,7 @@ export class Rig {
         if (this.prevPhase < 0.5 && I.phase >= 0.5) this.fx.hit(I.bang);
       } else { // groove: eyes closed, nodding along
         const nod = Math.sin(ph); pitchT = nod * (0.1 + I.bang * 0.32) - 0.03; // just enjoying the song tyT = Math.max(0, -nod) * 0.01; rollT = Math.sin(ph / 2) * 0.04;
-        frame = I.bang > 0.3 && this.want === 'neutral' ? 'closed' : frame; // with a section open he keeps its face and just nods
+        frame = I.bang > 0.15 && this.want === 'neutral' ? 'closed' : frame; // with a section open he keeps its face and just nods
       }
       fxMode = heavy ? 'impact' : 'vibe';
     }
