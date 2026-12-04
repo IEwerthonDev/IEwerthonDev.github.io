@@ -3,7 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js';
+import { FX } from './fx.js?v=2612032341';
+const V = '?v=2612032341'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -80,7 +81,7 @@ export class Rig {
     this.in = { lookX: 0, lookY: 0, mx: 0, my: 0, bang: 0, bangT: 0, phase: 0, active: false };
     this.blink = { next: 2 + Math.random() * 3, t: -1 }; this.dart = { t: 0, frame: null };
     this.reaction = null; this.lastHit = 0; this.prevPhase = 0;
-    this.ready = fetch(`${base}rig.json`).then((r) => r.json()).then(async (cfg) => {
+    this.ready = fetch(`${base}rig.json${V}`).then((r) => r.json()).then(async (cfg) => {
       this.cfg = cfg; const N = cfg.size, gb = cfg.goatee.box;
       this.box = { full: [0, 0, 1, 1], goat: [gb[0] / N, gb[1] / N, gb[2] / N, gb[3] / N] };
       this.pivot = [cfg.goatee.pivot[0] / N, cfg.goatee.pivot[1] / N];
@@ -92,7 +93,7 @@ export class Rig {
         const buf = (a) => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a), gl.STATIC_DRAW); return b; };
         this.grid.big.dl = buf(cfg.turn.L); this.grid.big.dr = buf(cfg.turn.R);
       }
-      await Promise.all(jobs.map(([k, f]) => this._load(`${base}${f}.webp`).then((t) => { this.tex[k] = t; })));
+      await Promise.all(jobs.map(([k, f]) => this._load(`${base}${f}.webp${V}`).then((t) => { this.tex[k] = t; })));
     });
     // resize the drawing buffers only once the size settles (the face animates its size when a section
     // opens; reallocating three canvases every frame of that transition stalls some GPUs)
