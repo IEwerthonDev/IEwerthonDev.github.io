@@ -6,12 +6,12 @@
 // music changes, T on each beat to measure the tempo, then E to copy the JSON.
 const yt = (artist, title, youtube, bpm, intro = 8, body = 0.85, extra = []) => ({
   artist, title, youtube, bpm, offset: 0,
-  sections: [[0, intro ? 0.25 : body], ...(intro ? [[intro, body]] : []), ...extra],
+  sections: [[0, intro ? 0.45 : body], ...(intro ? [[intro, body]] : []), ...extra],
 });
 
 // Songs mapped from their audio (section by section): C calm sway, R opening riff (nods, eyes shut),
 // G groove (nods), H truly heavy (full headbang). offset = first full-band hit, so the beat grid lines up.
-const L = { C: 0.2, R: 0.52, G: 0.6, H: 0.95 };
+const L = { C: 0.42, R: 0.55, G: 0.66, H: 0.95 };   // calm parts groove too, just softer
 const map = (artist, title, youtube, bpm, offset, parts) => ({
   artist, title, youtube, bpm, offset, sections: parts.map(([t, k]) => [t, L[k]]),
 });

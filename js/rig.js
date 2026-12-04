@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612041243';
-const V = '?v=2612041243'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612041254';
+const V = '?v=2612041254'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -121,7 +121,7 @@ export class Rig {
       } catch (e) { /* the rig still works without the clips */ }
     }
     // the first frames of each turn and the bang loop are ready before the visitor moves
-    this._prefetch('turnL', 3, 4); this._prefetch('turnR', 3, 4); this._prefetch('bang', 27, 20); this._prefetch('groove', 2, 2);
+    this._prefetch('turnL', 3, 4); this._prefetch('turnR', 3, 4); this._prefetch('bang', 27, 20); this._prefetch('groove', 6, 8);
   }
   // two textures hold the frames being blended; a frame is uploaded only when it changes
   // frames near the current one are decoded ahead of time into GPU-ready bitmaps (off the main thread),
@@ -312,7 +312,7 @@ export class Rig {
     if (want) this.vidSide = this.vid < 0 ? -1 : 1;
     // headbang: the drawn loop, its frame chosen by the beat phase so the bottom of the nod lands on the beat
     const bangOn = (heavy || groove >= 0) && this.clips.bang;
-    if (groove >= 0) { const lv = clamp(I.bang / 0.78, 0, 1), gn = this.clips.groove?.count || 4; this.grooveK = groove * (gn - 1) * (0.45 + 0.55 * lv); this.grooveDy = 0; } else this.grooveK = -1;   // the HQ groove frames carry the nod themselves
+    if (groove >= 0) { const lv = clamp(I.bang / 0.78, 0, 1), gn = this.clips.groove?.count || 4; this.grooveK = groove * (1 + 2 * lv) / 3 * (gn - 1); this.grooveDy = groove * (0.006 + 0.018 * lv); } else this.grooveK = -1;   // same nod as the original groove, on HQ frames
     this.bangCover = clamp((this.bangCover || 0) + (bangOn ? 1 : -1) * dt / 0.28, 0, 1);
     if (this.clips.bang) {
       const B = this.clips.bang;
