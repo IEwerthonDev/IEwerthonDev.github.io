@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612041124';
-const V = '?v=2612041124'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612041145';
+const V = '?v=2612041145'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -112,7 +112,7 @@ export class Rig {
   setBang(active, intensity, phase) { this.in.active = active; this.in.bangT = active ? intensity : 0; this.in.phase = phase; }
 
   async _loadClips(dir) {
-    for (const name of ['turnL', 'turnR', 'bang']) {
+    for (const name of ['turnL', 'turnR', 'bang', 'groove']) {
       try {
         const meta = await fetch(`${dir}${name}.json${V}`).then((r) => (r.ok ? r.json() : null)); if (!meta) continue;
         // the compressed files stay in memory; frames are decoded off the main thread only when they are about to show
@@ -121,7 +121,7 @@ export class Rig {
       } catch (e) { /* the rig still works without the clips */ }
     }
     // the first frames of each turn and the bang loop are ready before the visitor moves
-    this._prefetch('turnL', 3, 4); this._prefetch('turnR', 3, 4); this._prefetch('bang', 8, 8);
+    this._prefetch('turnL', 3, 4); this._prefetch('turnR', 3, 4); this._prefetch('bang', 8, 8); this._prefetch('groove', 2, 2);
   }
   // two textures hold the frames being blended; a frame is uploaded only when it changes
   // frames near the current one are decoded ahead of time into GPU-ready bitmaps (off the main thread),
@@ -308,17 +308,18 @@ export class Rig {
     // drawn turn in or out: decided with hysteresis and faded over time, so a cursor resting near the
     // centre never flickers between the front drawing and the first frame of the clip
     const want = Math.abs(this.vid) > (this.vidOn ? 0.07 : 0.13); this.vidOn = want;
-    this.vidCover = clamp((this.vidCover || 0) + (want ? 1 : -1) * dt / 0.2, 0, 1);
+    this.vidCover = clamp((this.vidCover || 0) + (want ? 1 : -1) * dt / 0.32, 0, 1);
     if (want) this.vidSide = this.vid < 0 ? -1 : 1;
     // headbang: the drawn loop, its frame chosen by the beat phase so the bottom of the nod lands on the beat
     const bangOn = (heavy || groove >= 0) && this.clips.bang;
     if (groove >= 0) { const lv = clamp(I.bang / 0.78, 0, 1); this.grooveK = Math.round(groove * (1 + 2 * lv)); this.grooveDy = groove * (0.006 + 0.018 * lv); } else this.grooveK = -1;
-    this.bangCover = clamp((this.bangCover || 0) + (bangOn ? 1 : -1) * dt / 0.12, 0, 1);
+    this.bangCover = clamp((this.bangCover || 0) + (bangOn ? 1 : -1) * dt / 0.28, 0, 1);
     if (this.clips.bang) { const B = this.clips.bang; this.bangF = ((((I.phase - 0.5 + B.bottom) % 1) + 1) % 1) * B.count; }
 
     // frame swap with a very short dissolve (anime-like: reads as a cut, never as a slideshow)
-    if (frame !== this.expr) { const quick = ['closed', 'half'].includes(frame) || ['closed', 'half'].includes(this.expr) || heavy; this.prevTex = this.expr; this.expr = frame; this.mix = quick ? 1 : 0; }
-    this.mix = Math.min(1, this.mix + dt / 0.07);
+    // expressions cross-dissolve (eased); blinks stay a quick cut. Interrupting a dissolve continues from what is mostly on screen.
+    if (frame !== this.expr) { const quick = ['closed', 'half'].includes(frame) || ['closed', 'half'].includes(this.expr) || heavy; this.prevTex = this.mix < 0.5 && this.prevTex ? this.prevTex : this.expr; this.expr = frame; this.mix = quick ? 1 : 0; }
+    this.mix = Math.min(1, this.mix + dt / 0.3);
     this.breath = R ? 0 : Math.sin(t * 1.3) * 0.004;
     const chin = this._warp(this.pivot, this.w);
     this.fxState = { mode: fxMode, hit, bang: I.bang, yaw, pitch, head: this._warp([0.5, 0.42], this.w), chin, view: this.view, faceRect: this.c.getBoundingClientRect() };
@@ -336,25 +337,30 @@ export class Rig {
     this._draw(this.grid.quad, this.box.full, 0, this.tex.body);
     // how much the drawn turn covers the rig (fades in over the first few degrees)
     const vname = (this.vidSide || -1) < 0 ? 'turnL' : 'turnR';
-    const va = Math.abs(this.vid), cover = this.clips[vname] ? (this.vidCover || 0) : 0, bc = this.bangCover || 0, rig = 1 - Math.max(cover, bc);
+    const ss = (x) => x * x * (3 - 2 * x);   // smoothstep: transitions ease in and out
+    const va = Math.abs(this.vid), cover = this.clips[vname] ? ss(this.vidCover || 0) : 0, bc = ss(this.bangCover || 0);
+    // the still drawing stays fully opaque underneath while a clip fades in over it: a real cross-dissolve, no see-through dip
+    const rig = Math.max(cover, bc) >= 0.999 ? 0 : 1;
+    const em = ss(this.mix);
     gl.uniform1f(this.u.uTurn, 0);
     if (rig > 0.001) {
       setW(w);
       gl.uniform4f(this.u.uG, this.s.ga.x, this.s.gs.x, this.pivot[0], this.pivot[1]); gl.uniform2f(this.u.uChin, chin[0] - this.pivot[0], chin[1] - this.pivot[1]);
       const pa = this.prevTex || this.expr, pb = this.expr;
-      this._draw(this.grid.big, this.box.full, 1, this.tex[`head_${pa}`], this.tex[`head_${pb}`], this.mix, rig);
+      this._draw(this.grid.big, this.box.full, 1, this.tex[`head_${pa}`], this.tex[`head_${pb}`], em, rig);
       // pupils follow the cursor, shyly, never leaving the eye (atlas of pre-clipped positions)
       const E = this.eyesCfg;
-      if (E && this.tex.eyes && pb === 'neutral' && (pa === 'neutral' || this.mix >= 1)) {
+      const eyeA = pb === 'neutral' ? (pa === 'neutral' ? 1 : em) : (pa === 'neutral' ? 1 - em : 0);   // the tracking eyes dissolve with the face
+      if (E && this.tex.eyes && eyeA > 0.01) {
         const I = this.in, ex = clamp(I.mx * 3.2 + I.lookX * 0.8, -1, 1), ey = clamp(-I.my * 1.6 - I.lookY * 0.6, -1, 1);
         this.eye = this.eye || { x: 0, y: 0 }; this.eye.x += (ex - this.eye.x) * 0.18; this.eye.y += (ey - this.eye.y) * 0.18;
         const nx = E.dx.length, ny = E.dy.length, fx = (this.eye.x + 1) / 2 * (nx - 1), j = Math.round((this.eye.y + 1) / 2 * (ny - 1));
         const i0 = Math.min(nx - 2, Math.floor(fx)), w = 1 / ny, h = 1 / nx; // atlas: rows = dx, cols = dy
-        this._draw(this.grid.eyes, this.box.eyes, 1, this.tex.eyes, this.tex.eyes, fx - i0, rig, 0, 0, [j * w, i0 * h, w, h], [j * w, (i0 + 1) * h, w, h]);
+        this._draw(this.grid.eyes, this.box.eyes, 1, this.tex.eyes, this.tex.eyes, fx - i0, rig * eyeA, 0, 0, [j * w, i0 * h, w, h], [j * w, (i0 + 1) * h, w, h]);
       }
       // open mouths drop the chin: the goatee hangs from where the chin is in that drawing
       // open mouths: the goatee grows from right under the lower lip (its top is stretched up to meet it)
-      const LIFT = { excited: 6 }, lA = LIFT[pa] || 0, lB = LIFT[pb] || 0, lift = (lA + (lB - lA) * this.mix) / 1024;
+      const LIFT = { excited: 6 }, lA = LIFT[pa] || 0, lB = LIFT[pb] || 0, lift = (lA + (lB - lA) * em) / 1024;
       const gbx = this.box.goat; this._draw(this.grid.goat, [gbx[0], gbx[1] - lift, gbx[2], gbx[3]], 2, this.tex.goatee_neutral, null, 1, rig);
       setW(wh); this._draw(this.grid.big, this.box.full, 1, this.tex.hair, null, 1, rig);
     }
@@ -368,8 +374,10 @@ export class Rig {
       this._draw(this.grid.quad, this.box.full, 0, A, B, f - k, cover);
     }
     if (bc > 0 && this.clips.bang) {
-      const n = this.clips.bang.count, f = this.bangF || 0, k = this.grooveK >= 0 ? this.grooveK : Math.floor(f) % n;
-      this._prefetch('bang', k, 3); const A = this._vidFrame(k & 1, 'bang', k), B = A; // hard cuts: only the shown frame is uploaded
+      // calm parts: the drawn calm frames (eyes shut, mouth closed); heavy parts: the full headbang
+      const gname = this.grooveK >= 0 && this.clips.groove ? 'groove' : 'bang', n = this.clips[gname].count, f = this.bangF || 0;
+      const k = gname === 'groove' ? Math.min(n - 1, this.grooveK) : Math.floor(f) % n;
+      this._prefetch(gname, k, 3); const A = this._vidFrame(k & 1, gname, k), B = A; // hard cuts: only the shown frame is uploaded
       setW({ yaw: 0, pitch: 0, roll: 0, squash: 1, tx: 0, ty: 0 });
       const gy = this.grooveK >= 0 ? this.grooveDy : 0, bf = this.box.full;
       this._draw(this.grid.quad, [bf[0], bf[1] + gy, bf[2], bf[3] + gy], 0, A, B, 0, bc); // hard cuts: blending fast-moving drawn frames ghosts the face
