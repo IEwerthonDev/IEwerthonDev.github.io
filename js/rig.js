@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612041111';
-const V = '?v=2612041111'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612041113';
+const V = '?v=2612041113'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -119,16 +119,39 @@ export class Rig {
         this.clips[name] = { ...meta, imgs };
       } catch (e) { /* the rig still works without the clips */ }
     }
+    // the first frames of each turn and the bang loop are ready before the visitor moves
+    this._prefetch('turnL', 3, 4); this._prefetch('turnR', 3, 4); this._prefetch('bang', 8, 8);
   }
   // two textures hold the frames being blended; a frame is uploaded only when it changes
+  // frames near the current one are decoded ahead of time into GPU-ready bitmaps (off the main thread),
+  // so swapping frames is a fast copy instead of a decode + premultiply on every step
+  _prefetch(name, k, span) {
+    const clip = this.clips[name]; if (!clip || typeof createImageBitmap !== 'function') return;
+    this.bmp ||= new Map();
+    for (let d = -span; d <= span; d++) {
+      const j = k + d; if (j < 0 || j >= clip.count) continue; const key = `${name}:${j}`;
+      if (this.bmp.has(key)) { const v = this.bmp.get(key); this.bmp.delete(key); this.bmp.set(key, v); continue; }   // LRU touch
+      this.bmp.set(key, null);
+      createImageBitmap(clip.imgs[j], { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' }).then((b) => { if (this.bmp.has(key)) this.bmp.set(key, b); else b.close?.(); }, () => this.bmp.delete(key));
+    }
+    while (this.bmp.size > 40) { const [key, b] = this.bmp.entries().next().value; b?.close?.(); this.bmp.delete(key); }
+  }
+  // two textures hold the frames being shown; a frame is uploaded only when it changes
   _vidFrame(slot, name, k) {
     const key = `${name}:${k}`; if (this.vidKey[slot] === key) return this.vidTex[slot];
     const gl = this.gl; let t = this.vidTex[slot];
     if (!t) { t = this.vidTex[slot] = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); }
-    gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, this.clips[name].imgs[k]);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    const b = this.bmp?.get(key), src = b || this.clips[name].imgs[k];
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, !b);   // bitmaps are already premultiplied
+    gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
+    this.vidSize ||= [0, 0];
+    if (this.vidSize[slot] === src.width) gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, src);
+    else { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, src); this.vidSize[slot] = src.width; }
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.BROWSER_DEFAULT_WEBGL);
     this.vidKey[slot] = key; return t;
   }
+
 
   // ---------- internals ----------
   _grid(nx, ny) {
@@ -332,14 +355,14 @@ export class Rig {
       const name = vname, clip = this.clips[name], v = Math.sign(this.vid) === this.vidSide ? va : 0;
       // every frame sits at its real place in the motion (prog), so the head speed follows the mouse evenly
       let f; if (clip.prog) { const P = clip.prog; let k0 = 0; while (k0 < P.length - 2 && P[k0 + 1] <= v) k0++; f = k0 + clamp((v - P[k0]) / Math.max(1e-4, P[k0 + 1] - P[k0]), 0, 1); } else f = v * (clip.count - 1);
-      const k = Math.min(clip.count - 2, Math.floor(f));
+      const k = Math.min(clip.count - 2, Math.floor(f)); this._prefetch(name, k, 4);
       const A = this._vidFrame(k & 1, name, k), B = this._vidFrame((k + 1) & 1, name, k + 1); // neighbours in alternating slots: one upload per step
       setW({ yaw: 0, pitch: 0, roll: 0, squash: 1, tx: 0, ty: 0 });
       this._draw(this.grid.quad, this.box.full, 0, A, B, f - k, cover);
     }
     if (bc > 0 && this.clips.bang) {
       const n = this.clips.bang.count, f = this.bangF || 0, k = this.grooveK >= 0 ? this.grooveK : Math.floor(f) % n;
-      const A = this._vidFrame(k & 1, 'bang', k), B = A; // hard cuts: only the shown frame is uploaded
+      this._prefetch('bang', k, 3); const A = this._vidFrame(k & 1, 'bang', k), B = A; // hard cuts: only the shown frame is uploaded
       setW({ yaw: 0, pitch: 0, roll: 0, squash: 1, tx: 0, ty: 0 });
       const gy = this.grooveK >= 0 ? this.grooveDy : 0, bf = this.box.full;
       this._draw(this.grid.quad, [bf[0], bf[1] + gy, bf[2], bf[3] + gy], 0, A, B, 0, bc); // hard cuts: blending fast-moving drawn frames ghosts the face
