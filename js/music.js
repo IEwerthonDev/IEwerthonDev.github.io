@@ -3,7 +3,7 @@
 //   synth   – an original riff generated in the browser (no copyright, always available)
 //   file    – an audio file you have the rights to; beat comes from its BPM or live analysis
 //   youtube – licensed playback via the YouTube player; a hand-written section map drives the bang
-import { playlist, fallback } from './playlist.js?v=2612041629';
+import { playlist, fallback } from './playlist.js?v=2612041747';
 
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 

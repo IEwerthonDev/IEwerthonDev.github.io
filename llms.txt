@@ -62,15 +62,20 @@ Tech: PHP, Docker, GitHub Actions, open data
 Live: https://iewerthondev.github.io/harpia-radar/
 Code: https://github.com/IEwerthonDev/harpia-radar
 
+### Sentinela
+AI-assisted issue triage for any GitHub repository, born from my own issue queue. Deterministic rules settle the obvious before any model is called, the model's output is validated by code, and nothing is written to GitHub until a person approves. It ships with an eval of 40 labeled issues: rules alone get 92.5% right on type and on priority.
+Tech: PHP 8.3, Symfony 7, LLMs, automated evals
+Code: https://github.com/IEwerthonDev/sentinela
+
 ### System Design Quest
-A browser game for learning system design by building architectures in 3D. A two-LLM judge grades the design and explains what's missing.
-Tech: TypeScript, Three.js, Nx, Playwright, LLMs
+A browser game for learning system design. The simulation follows real request flow: queueing, cache misses, replicas, failover, retries and monthly cost. Chaos breaks your design the way production would, and the mentor can use the AI you already pay for.
+Tech: TypeScript, Nx, queueing simulation, chaos engineering, LLMs
+Live: https://system-design-quest.vercel.app
 Code: https://github.com/IEwerthonDev/system-design-quest
 
 ### Trancify
 Multi-tenant scheduling SaaS for Afro braiding salons, with an admin panel, salon dashboard and public booking page.
 Tech: React 19, Express 5, PostgreSQL, Drizzle, Docker
-Code: https://github.com/IEwerthonDev/trancify
 
 ### Simplifica Brasil
 A platform that helps citizens get government services done without getting lost. Full PRD and spec written for Spec-Driven Development.
@@ -81,19 +86,44 @@ Code: https://github.com/IEwerthonDev/simplifica-brasil
 Renders short videos frame by frame with Three.js in headless Chrome and stitches them with ffmpeg. Powers an animation channel.
 Tech: Three.js, Playwright, Python, ffmpeg
 
+### Spiral Webchat
+My first real-time chat, built to learn events, broadcasting and WebSockets with Laravel and Vue.
+Tech: Laravel 8, Vue, Vuex, WebSockets, Tailwind
+Code: https://github.com/IEwerthonDev/Spiral_Webchat
+
+### Spiral Vagas
+A job board with create, edit and delete, to practice CRUD and Vue components.
+Tech: Laravel 8, Vue, Tailwind, MySQL
+Code: https://github.com/IEwerthonDev/Spiral_Vagas
+
+### First Portfolio
+My first portfolio attempt: a single page with about, skills, projects and a contact form.
+Tech: HTML, CSS, JavaScript
+Live: https://ewerthondev.github.io/
+
+### GitHub Profile Search
+Type a username and the page fetches the profile from the GitHub API.
+Tech: JavaScript, Fetch API, CSS
+Live: https://codepen.io/ewerthon-dev/pen/Exjyeob
+
+### To-do List
+A simple task list to practice DOM manipulation.
+Tech: JavaScript, HTML, CSS
+Live: https://codepen.io/ewerthon-dev/pen/abOZNLx
+
 ## Backstage
 
 - Nov 2026: Certified for outstanding performance in micro1's AI technical interview.
 - 2026: Reading "Designing Data-Intensive Applications" (2nd edition) by Kleppmann and Riccomini to level up in system design.
 - 2026: Contributing to HarpyBR, a Brazilian open source community. Harpia Radar started as a discussion there.
-- 2021: PHP Community Summit (Locaweb and PHPSP). Camila Costa's talk on microservices vs. monoliths changed how I think about architecture: it depends on the project's maturity. Symfony's Nicolas Grekas spoke too.
+- 2021: PHP Community Summit (Locaweb and PHPSP). Camila Costa's talk on microservices vs. monoliths changed how I think about architecture: it depends on the project's maturity. Symfony's Nicolas Grekas spoke too. I also caught Morvana Bonin on Hexagonal Architecture, Jucy Cabrera on refactoring, Larry Garfield on not abusing arrays and Jeferson (LinuxTips) making observability simple.
 - 2020: PHP track at Alura: OOP, SOLID, TDD with PHPUnit, Composer, Docker and Linux. Plus a personal Laravel, Vue and websockets project.
 - Jan 2020: HTML SP meetup in São Paulo. Went to learn, left with new friends.
 - Oct 2019: 2D game development workshop with Godot. I also attended The Developer's Conference (TDC).
 
 ## Contact
 
-Open to backend roles, remote or in São Paulo, and always up for a chat about PHP, Go and prog metal.
+Currently working in backend, but always up for a good chat: an interesting proposal, PHP, Go or prog metal.
 
 - Email: lrewerthon@gmail.com
 - LinkedIn: https://www.linkedin.com/in/ewerthon-silva/
@@ -165,15 +195,20 @@ Tech: PHP, Docker, GitHub Actions, dados abertos
 Live: https://iewerthondev.github.io/harpia-radar/
 Code: https://github.com/IEwerthonDev/harpia-radar
 
+### Sentinela
+Triagem de issues com IA pra qualquer repositório do GitHub, nascida da minha própria fila de issues. Regras determinísticas resolvem o óbvio antes de chamar qualquer modelo, a resposta do modelo é validada pelo código e nada é escrito no GitHub sem uma pessoa aprovar. Tem avaliação com 40 issues rotuladas: só com as regras, 92,5% de acerto em tipo e em prioridade.
+Tech: PHP 8.3, Symfony 7, LLMs, avaliação automatizada
+Code: https://github.com/IEwerthonDev/sentinela
+
 ### System Design Quest
-Jogo no navegador pra aprender system design montando arquiteturas em 3D. Um juiz com dois LLMs avalia o desenho e explica o que falta.
-Tech: TypeScript, Three.js, Nx, Playwright, LLMs
+Jogo no navegador pra aprender system design. A simulação segue o fluxo real das requisições: fila, cache miss, réplica, failover, retry e custo por mês. O caos derruba o seu desenho do jeito que a produção derrubaria, e o mentor pode usar a IA que você assina.
+Tech: TypeScript, Nx, simulação de filas, chaos engineering, LLMs
+Live: https://system-design-quest.vercel.app
 Code: https://github.com/IEwerthonDev/system-design-quest
 
 ### Trancify
 SaaS multi-tenant de agendamento para salões de tranças afro, com painel de admin, área do salão e página pública de agendamento.
 Tech: React 19, Express 5, PostgreSQL, Drizzle, Docker
-Code: https://github.com/IEwerthonDev/trancify
 
 ### Simplifica Brasil
 Plataforma pra ajudar o cidadão a resolver serviços do governo sem se perder. PRD e especificação completa em Spec-Driven Development.
@@ -184,19 +219,44 @@ Code: https://github.com/IEwerthonDev/simplifica-brasil
 Motor que renderiza vídeos curtos quadro a quadro com Three.js num Chrome sem tela e junta tudo com ffmpeg. Base do canal de animação.
 Tech: Three.js, Playwright, Python, ffmpeg
 
+### Spiral Webchat
+Meu primeiro chat em tempo real, feito pra aprender eventos, broadcast e WebSockets com Laravel e Vue.
+Tech: Laravel 8, Vue, Vuex, WebSockets, Tailwind
+Code: https://github.com/IEwerthonDev/Spiral_Webchat
+
+### Spiral Vagas
+Mural de vagas com cadastro, edição e exclusão, pra praticar CRUD e componentes em Vue.
+Tech: Laravel 8, Vue, Tailwind, MySQL
+Code: https://github.com/IEwerthonDev/Spiral_Vagas
+
+### Primeiro Portfólio
+Minha primeira tentativa de portfólio: página única com sobre, habilidades, projetos e formulário de contato.
+Tech: HTML, CSS, JavaScript
+Live: https://ewerthondev.github.io/
+
+### Busca de Perfil do GitHub
+Digita um username e a página busca o perfil na API do GitHub.
+Tech: JavaScript, Fetch API, CSS
+Live: https://codepen.io/ewerthon-dev/pen/Exjyeob
+
+### Lista de Afazeres
+Lista de tarefas simples pra praticar manipulação de DOM.
+Tech: JavaScript, HTML, CSS
+Live: https://codepen.io/ewerthon-dev/pen/abOZNLx
+
 ## Bastidores
 
 - nov 2026: Certificado de desempenho de destaque na entrevista técnica com IA da micro1.
 - 2026: Lendo "Projetando Aplicações com Uso Intensivo de Dados" (2ª edição), do Kleppmann e Riccomini, pra subir o nível em system design.
 - 2026: Contribuo com a HarpyBR, comunidade open source brasileira. O Harpia Radar nasceu de uma discussão lá.
-- 2021: PHP Community Summit (Locaweb e PHPSP). A palestra da Camila Costa sobre microsserviço e monólito mudou como eu penso arquitetura: depende da maturidade do projeto. Teve até o Nicolas Grekas, do Symfony.
+- 2021: PHP Community Summit (Locaweb e PHPSP). A palestra da Camila Costa sobre microsserviço e monólito mudou como eu penso arquitetura: depende da maturidade do projeto. Teve até o Nicolas Grekas, do Symfony. Também vi a Morvana Bonin explicando Arquitetura Hexagonal, a Jucy Cabrera falando de refatoração, o Larry Garfield ensinando a não abusar de arrays e o Jeferson (LinuxTips) descomplicando observabilidade.
 - 2020: Formação PHP na Alura: orientação a objetos, SOLID, TDD com PHPUnit, Composer, Docker e Linux. E um projeto pessoal em Laravel, Vue e websockets.
 - jan 2020: Meetup HTML SP, em São Paulo. Fui pra aprender e saí com amigos novos.
 - out 2019: Oficina de desenvolvimento de jogos 2D com Godot. Também passei pela The Developer's Conference (TDC).
 
 ## Contato
 
-Aberto a vagas de backend, remoto ou em São Paulo, e a conversar sobre PHP, Go e metal progressivo.
+Hoje estou trabalhando com backend, mas sempre topo uma boa conversa: uma proposta interessante, PHP, Go ou metal progressivo.
 
 - Email: lrewerthon@gmail.com
 - LinkedIn: https://www.linkedin.com/in/ewerthon-silva/
