@@ -88,7 +88,7 @@ function hover(id) {
 function open(id, fromBtn) {
   const s = sections.find((x) => x.id === id); openId = id; hoverId = null; light(null);
   const side = sideOf(s) === 'left' ? 'left' : 'right'; // content comes in on the side the title was on
-  stage.dataset.state = 'open'; stage.dataset.side = side;
+  stage.dataset.state = 'open'; document.body.dataset.state = 'open'; stage.dataset.side = side;
   panel.dataset.side = side; panel.hidden = false; fillPanel(id); panel.scrollTop = 0;
   document.querySelectorAll('.item').forEach((b) => b.setAttribute('aria-expanded', String(b.closest('li').dataset.id === id)));
   face.setExpression(s.expression, s.fx); face.react(s.expression);
@@ -99,7 +99,7 @@ function open(id, fromBtn) {
 }
 function close() {
   if (!openId) return; const id = openId; openId = null;
-  panel.classList.remove('in'); stage.dataset.state = 'idle'; face.look(0, 0); face.setExpression('neutral');
+  panel.classList.remove('in'); stage.dataset.state = 'idle'; document.body.dataset.state = 'idle'; face.look(0, 0); face.setExpression('neutral');
   setTimeout(() => { if (!openId) { panel.hidden = true; drawLines(); } }, reduced ? 0 : 700);
   document.querySelectorAll('.item').forEach((b) => b.setAttribute('aria-expanded', 'false'));
   document.querySelector(`.menu li[data-id="${id}"] .item`)?.focus({ preventScroll: true });
