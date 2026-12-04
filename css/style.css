@@ -95,8 +95,12 @@ body.on .hint, .stage[data-state="open"] .hint { opacity: 0; }
 .panel-inner { max-width: 74ch; padding: clamp(5rem, 11vh, 7.5rem) clamp(1.4rem, 4vw, 4rem) 8rem; }
 .panel[data-side="right"] .panel-inner { margin-left: var(--edge); }
 .panel[data-side="left"] .panel-inner { margin-left: auto; margin-right: var(--edge); }
-.close { position: sticky; top: 1rem; z-index: 2; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); background: rgba(0,0,0,.6) !important; display: inline-flex; gap: .5rem; align-items: center; margin-bottom: 2.2rem; font: 500 .9rem/1 var(--body); color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: .55rem .95rem; cursor: pointer; }
-.close:hover { color: #fff; border-color: var(--purple); }
+.close { position: sticky; top: 1rem; z-index: 2; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); background: rgba(0,0,0,.88) !important; display: inline-flex; gap: .5rem; align-items: center; margin-bottom: 2.2rem; font: 500 .9rem/1 var(--body); color: var(--muted); background: none; border: 1px solid var(--line); border-radius: 999px; padding: .55rem .95rem; cursor: pointer; }
+.close { color: var(--text) !important; border-color: #3a3346 !important; }
+.close:hover { color: #fff !important; border-color: var(--purple) !important; }
+/* with a section open the face takes a corner: the tagline would sit on his hair */
+.top .role { transition: opacity .4s; }
+body:has(.stage[data-state="open"]) .top .role { opacity: 0; }
 .panel h2 { margin: 0; font: 800 clamp(2.4rem, 5.4vw, 5.6rem)/.9 var(--display); letter-spacing: -.02em; outline: none; }
 .panel-sub { margin: .9rem 0 3rem; color: var(--muted); font-size: 1.1rem; max-width: 52ch; }
 
@@ -142,7 +146,7 @@ body.on .hint, .stage[data-state="open"] .hint { opacity: 0; }
 .shots img { display: block; height: 9.5rem; width: auto; filter: grayscale(.4); transition: filter .3s, transform .4s var(--ease); }
 .shots a:hover img, .shots a:focus-visible img { filter: none; transform: scale(1.03); }
 
-.mail { display: inline-block; font: 800 clamp(1.15rem, 2.5vw, 2.4rem)/1.1 var(--display); color: #fff; text-decoration: none; margin: .4rem 0 2rem; overflow-wrap: anywhere; border-bottom: 2px solid var(--purple); padding-bottom: .2rem; }
+.mail { display: inline-block; font: 800 clamp(1rem, 1.55vw, 1.9rem)/1.15 var(--display); color: #fff; text-decoration: none; margin: .4rem 0 2rem; overflow-wrap: anywhere; border-bottom: 2px solid var(--purple); padding-bottom: .2rem; }
 .mail:hover { color: var(--purple-hi); }
 .contact-links { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .6rem; }
 .contact-links a { display: inline-block; padding: .65rem 1.1rem; border-radius: 999px; border: 1px solid var(--line); text-decoration: none; color: var(--text); font-weight: 500; }
