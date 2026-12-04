@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612040010';
-const V = '?v=2612040010'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612040028';
+const V = '?v=2612040028'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -269,6 +269,11 @@ export class Rig {
     this.w = { yaw: vidOk ? 0 : yaw, pitch, roll, squash, tx: 0, ty, turn: 0 };
     this.wh = { ...this.w, squash: squash * (1 + (hty - ty) * 0.6), ty: ty + (hty - ty) * 0.35 }; // hair stays on the head
     this.vid = vidOk && this.clips[yaw < 0 ? 'turnL' : 'turnR'] ? clamp(yaw, -1, 1) : 0;
+    // drawn turn in or out: decided with hysteresis and faded over time, so a cursor resting near the
+    // centre never flickers between the front drawing and the first frame of the clip
+    const want = Math.abs(this.vid) > (this.vidOn ? 0.015 : 0.045); this.vidOn = want;
+    this.vidCover = clamp((this.vidCover || 0) + (want ? 1 : -1) * dt / 0.2, 0, 1);
+    if (want) this.vidSide = this.vid < 0 ? -1 : 1;
     // headbang: the drawn loop, its frame chosen by the beat phase so the bottom of the nod lands on the beat
     const bangOn = heavy && this.clips.bang;
     this.bangCover = clamp((this.bangCover || 0) + (bangOn ? 1 : -1) * dt / 0.12, 0, 1);
@@ -293,7 +298,8 @@ export class Rig {
     setW({ yaw: 0, pitch: 0, roll: 0, squash: 1, tx: 0, ty: 0 });
     this._draw(this.grid.quad, this.box.full, 0, this.tex.body);
     // how much the drawn turn covers the rig (fades in over the first few degrees)
-    const va = Math.abs(this.vid), cover = va < 0.004 ? 0 : Math.min(1, va / 0.07), bc = this.bangCover || 0, rig = 1 - Math.max(cover, bc);
+    const vname = (this.vidSide || -1) < 0 ? 'turnL' : 'turnR';
+    const va = Math.abs(this.vid), cover = this.clips[vname] ? (this.vidCover || 0) : 0, bc = this.bangCover || 0, rig = 1 - Math.max(cover, bc);
     gl.uniform1f(this.u.uTurn, 0);
     if (rig > 0.001) {
       setW(w);
@@ -304,8 +310,8 @@ export class Rig {
       setW(wh); this._draw(this.grid.big, this.box.full, 1, this.tex.hair, null, 1, rig);
     }
     if (cover > 0) {
-      const clip = this.clips[this.vid < 0 ? 'turnL' : 'turnR'], f = va * (clip.count - 1), k = Math.min(clip.count - 2, Math.floor(f));
-      const name = this.vid < 0 ? 'turnL' : 'turnR', A = this._vidFrame(0, name, k), B = this._vidFrame(1, name, k + 1);
+      const name = vname, clip = this.clips[name], f = (Math.sign(this.vid) === this.vidSide ? va : 0) * (clip.count - 1), k = Math.min(clip.count - 2, Math.floor(f));
+      const A = this._vidFrame(0, name, k), B = this._vidFrame(1, name, k + 1);
       setW({ yaw: 0, pitch: 0, roll: 0, squash: 1, tx: 0, ty: 0 });
       this._draw(this.grid.quad, this.box.full, 0, A, B, f - k, cover);
     }
