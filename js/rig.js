@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612041240';
-const V = '?v=2612041240'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612041243';
+const V = '?v=2612041243'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -312,7 +312,7 @@ export class Rig {
     if (want) this.vidSide = this.vid < 0 ? -1 : 1;
     // headbang: the drawn loop, its frame chosen by the beat phase so the bottom of the nod lands on the beat
     const bangOn = (heavy || groove >= 0) && this.clips.bang;
-    if (groove >= 0) { const lv = clamp(I.bang / 0.78, 0, 1); this.grooveK = Math.round(groove * (1 + 2 * lv)); this.grooveDy = groove * (0.006 + 0.018 * lv); } else this.grooveK = -1;
+    if (groove >= 0) { const lv = clamp(I.bang / 0.78, 0, 1), gn = this.clips.groove?.count || 4; this.grooveK = groove * (gn - 1) * (0.45 + 0.55 * lv); this.grooveDy = 0; } else this.grooveK = -1;   // the HQ groove frames carry the nod themselves
     this.bangCover = clamp((this.bangCover || 0) + (bangOn ? 1 : -1) * dt / 0.28, 0, 1);
     if (this.clips.bang) {
       const B = this.clips.bang;
@@ -385,11 +385,11 @@ export class Rig {
     if (bc > 0 && this.clips.bang) {
       // calm parts: the drawn calm frames (eyes shut, mouth closed); heavy parts: the full headbang
       const gname = this.grooveK >= 0 && this.clips.groove ? 'groove' : 'bang', n = this.clips[gname].count, f = this.bangF || 0;
-      const k = gname === 'groove' ? Math.min(n - 1, this.grooveK) : Math.min(n - 1, Math.floor(f));
-      const smooth = gname === 'bang' && this.clips.bang.bottomIdx != null && k < n - 1;   // neighbours are close: blend them for sub-frame motion
+      const ff = gname === 'groove' ? Math.min(n - 1, this.grooveK) : f, k = Math.min(n - 1, Math.floor(ff));
+      const smooth = (gname === 'groove' || this.clips.bang.bottomIdx != null) && k < n - 1;   // neighbours are close: blend them for sub-frame motion
       this._prefetch(gname, k, 8);
       const A = this._vidFrame(k & 1, gname, k), B = smooth ? this._vidFrame((k + 1) & 1, gname, k + 1) : A;
-      const bmix = smooth ? f - k : 0; // hard cuts: only the shown frame is uploaded
+      const bmix = smooth ? ff - k : 0; // hard cuts: only the shown frame is uploaded
       setW({ yaw: 0, pitch: 0, roll: 0, squash: 1, tx: 0, ty: 0 });
       const gy = this.grooveK >= 0 ? this.grooveDy : 0, bf = this.box.full;
       this._draw(this.grid.quad, [bf[0], bf[1] + gy, bf[2], bf[3] + gy], 0, A, B, bmix, bc);
