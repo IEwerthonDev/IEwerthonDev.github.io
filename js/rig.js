@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612041304';
-const V = '?v=2612041304'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612041309';
+const V = '?v=2612041309'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -312,7 +312,7 @@ export class Rig {
     if (want) this.vidSide = this.vid < 0 ? -1 : 1;
     // headbang: the drawn loop, its frame chosen by the beat phase so the bottom of the nod lands on the beat
     const bangOn = (heavy || groove >= 0) && this.clips.bang;
-    if (groove >= 0) { const lv = clamp(I.bang / 0.78, 0, 1), gn = this.clips.groove?.count || 4; this.grooveK = groove * (1 + 2 * lv) / 3 * (gn - 1); this.grooveDy = groove * (0.006 + 0.018 * lv); } else this.grooveK = -1;   // same nod as the original groove, on HQ frames
+    if (groove >= 0) { const lv = clamp(I.bang / 0.78, 0, 1), gn = this.clips.groove?.count || 4; const real = this.clips.groove?.real; this.grooveK = groove * (real ? 0.55 + 0.45 * lv : (1 + 2 * lv) / 3) * (gn - 1); this.grooveDy = real ? 0 : groove * (0.006 + 0.018 * lv); } else this.grooveK = -1;   // same nod as the original groove, on HQ frames
     this.bangCover = clamp((this.bangCover || 0) + (bangOn ? 1 : -1) * dt / 0.28, 0, 1);
     if (this.clips.bang) {
       const B = this.clips.bang;
