@@ -2,9 +2,9 @@
 // Positions: angle in degrees around the head (0 = right, 90 = up), used for label placement and head yaw/pitch.
 export const sections = [
   { id: 'about',      angle: 150, expression: 'smile',     fx: 'glow' },
-  { id: 'experience', angle: 200, expression: 'neutral',   fx: 'aura' },
+  { id: 'experience', angle: 200, expression: 'glare',     fx: 'aura' },
   { id: 'stack',      angle: 245, expression: 'skeptical', fx: 'focus' },
-  { id: 'projects',   angle: 30,  expression: 'excited',   fx: 'sparkle' },
+  { id: 'projects',   angle: 30,  expression: 'grin',      fx: 'forge' },
   { id: 'backstage',  angle: -20, expression: 'laugh',     fx: 'laugh' },
   { id: 'contact',    angle: -65, expression: 'smile',     fx: 'glow' },
 ];

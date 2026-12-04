@@ -16,8 +16,10 @@ export class FX {
   mode(m) { if (m !== this.cur) { this.cur = m; } }
   burst(kind) {
     if (this.reduced) return;
-    const n = { excited: 26, laugh: 10, smile: 18, neutral: 30, skeptical: 1 }[kind] || 0;
-    for (let i = 0; i < n; i++) this._spawn(kind === 'excited' ? 'star' : kind === 'laugh' ? 'ha' : kind === 'neutral' ? 'wisp' : kind === 'skeptical' ? 'glint' : 'ember', true);
+    const n = { excited: 26, laugh: 10, smile: 18, neutral: 30, glare: 34, grin: 34, skeptical: 1 }[kind] || 0;
+    const type = { excited: 'star', laugh: 'ha', neutral: 'wisp', glare: 'wisp', skeptical: 'glint' }[kind] || 'ember';
+    for (let i = 0; i < n; i++) this._spawn(type, true);
+    if (kind === 'grin') for (let i = 0; i < 2; i++) this._spawn('glint', true);
   }
   hit(intensity = 1) {
     if (this.reduced) return;
@@ -52,8 +54,9 @@ export class FX {
 
     // continuous emitters per mode
     if (!this.reduced) {
-      const rate = { glow: 6, aura: 26, sparkle: 5, laugh: 3 }[mode] || 0;
-      if (rate && Math.random() < rate * dt) this._spawn({ glow: 'ember', aura: 'wisp', sparkle: 'star', laugh: 'ha' }[mode]);
+      const rate = { glow: 6, aura: 26, sparkle: 5, laugh: 3, forge: 22 }[mode] || 0;
+      if (rate && Math.random() < rate * dt) this._spawn({ glow: 'ember', aura: 'wisp', sparkle: 'star', laugh: 'ha', forge: 'ember' }[mode]);
+      if (mode === 'forge' && Math.random() < 0.7 * dt) this._spawn('glint');
     }
     const H = this.head, R = this.size;
 
@@ -63,7 +66,7 @@ export class FX {
       for (let i = 0; i < 3; i++) { const q = (k + i / 3) % 1; b.strokeStyle = `rgba(${PURPLE},${(1 - q) * 0.35 * st.bang * 2})`; b.lineWidth = 2; b.beginPath(); b.ellipse(H.x, H.y, R * (0.3 + q * 0.4), R * (0.33 + q * 0.42), 0, 0, TAU); b.stroke(); }
     }
     if (mode === 'impact') { // dark purple halo that breathes with each hit
-      const g = b.createRadialGradient(H.x, H.y, R * 0.15, H.x, H.y, R * 0.75);
+      const g = b.createRadialGradient(H.x, H.y, R * 0.15, H.x, H.y, Math.min(R * 0.75, H.x, W - H.x, H.y) * 0.97);
       g.addColorStop(0, `rgba(${PURPLE},${0.10 + st.hit * 0.35})`); g.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = g; b.fillRect(0, 0, W, Hh);
       if (!this.reduced) this._speedLines(b, H, R, 0.55 + st.hit * 0.25, 46, 0.12 + st.hit * 0.25, this.t * 0.3, `rgba(${PURPLE},`);
     }
@@ -74,7 +77,7 @@ export class FX {
       const q = B.t / B.life;
       if (B.type === 'lines') this._speedLines(f, H, R, 0.48 + q * 0.05, 64, (1 - q) * 0.95, B.seed, 'rgba(0,0,0,', true);
       if (B.type === 'ring') { b.strokeStyle = `rgba(${HI},${(1 - q) * 0.55})`; b.lineWidth = 3 * (1 - q) + 1; b.beginPath(); b.ellipse(H.x, H.y, R * (0.36 + q * 0.45), R * (0.4 + q * 0.45), 0, 0, TAU); b.stroke(); }
-      if (B.type === 'pulse') { const g = b.createRadialGradient(H.x, H.y, 0, H.x, H.y, R * 0.8); g.addColorStop(0, `rgba(${PURPLE},${(1 - q) * 0.6})`); g.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = g; b.fillRect(0, 0, W, Hh); }
+      if (B.type === 'pulse') { const g = b.createRadialGradient(H.x, H.y, 0, H.x, H.y, Math.min(R * 0.8, H.x, W - H.x, H.y) * 0.97); g.addColorStop(0, `rgba(${PURPLE},${(1 - q) * 0.6})`); g.addColorStop(1, 'rgba(0,0,0,0)'); b.fillStyle = g; b.fillRect(0, 0, W, Hh); }
     }
 
     // ---- focus lines (skeptical): manga concentration lines from the edges, redrawn at 12 fps ----
