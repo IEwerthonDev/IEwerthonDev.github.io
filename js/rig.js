@@ -94,7 +94,10 @@ export class Rig {
       }
       await Promise.all(jobs.map(([k, f]) => this._load(`${base}${f}.webp`).then((t) => { this.tex[k] = t; })));
     });
-    this._resize(); new ResizeObserver(() => this._resize()).observe(canvas);
+    // resize the drawing buffers only once the size settles (the face animates its size when a section
+    // opens; reallocating three canvases every frame of that transition stalls some GPUs)
+    this._resize(); let rt = 0;
+    new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => this._resize(), 180); }).observe(canvas);
     this.ready.then(() => { canvas.classList.add('ready'); this.last = performance.now(); requestAnimationFrame((t) => this._loop(t)); });
   }
 
@@ -132,7 +135,9 @@ export class Rig {
   }
   _resize() {
     const r = this.c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-    this.c.width = Math.max(2, Math.round(r.width * dpr)); this.c.height = Math.max(2, Math.round(r.height * dpr));
+    const w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr));
+    if (w === this.c.width && h === this.c.height && this._sized) return; this._sized = true;
+    this.c.width = w; this.c.height = h;
     this.fx.resize(r.width, r.height, dpr);
   }
   // turn displacement at an image point (bilinear on the mesh grid)
