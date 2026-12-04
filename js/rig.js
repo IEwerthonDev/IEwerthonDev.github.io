@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612040946';
-const V = '?v=2612040946'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612041008';
+const V = '?v=2612041008'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -215,7 +215,7 @@ export class Rig {
     let yawT = I.lookX + Math.sign(I.mx) * Math.pow(mxh, 0.85) * (exprOn ? 0.3 : 1.15), pitchT = I.lookY + I.my * 0.25, rollT = -I.lookX * 0.05, tyT = 0, squash = 1;
     // idle life: slow sway and breathing
     if (!R) { yawT += Math.sin(t * 0.43) * 0.05; pitchT += Math.sin(t * 0.61) * 0.03; tyT += Math.sin(t * 1.3) * 0.0025; }
-    let frame = this.want, hit = 0, heavy = false, fxMode = null;
+    let frame = this.want, hit = 0, heavy = false, fxMode = null, groove = -1;
 
     if (I.active && I.bang > 0.06) {
       const ph = I.phase * Math.PI * 2;
@@ -225,7 +225,10 @@ export class Rig {
         pitchT = 0.55 - hit * 2.1; tyT = hit * 0.045 - 0.008; squash = 1 - hit * 0.035; yawT = Math.sin(ph / 2) * 0.22; rollT = Math.sin(ph / 2) * 0.06;
         frame = hit > 0.3 ? 'scream' : 'closed';
         if (this.prevPhase < 0.5 && I.phase >= 0.5) this.fx.hit(I.bang);
-      } else { // groove: eyes closed, nodding along
+      } else if (this.clips.bang && !exprOn) { // groove: the drawn calm frames (eyes shut, mouth closed), a gentle nod on the beat
+        groove = Math.pow((1 - Math.cos(ph)) / 2, 1.6);
+        pitchT = 0; yawT *= 0.3; rollT = 0;
+      } else { // a section is open: keep its face and just nod
         const nod = Math.sin(ph); pitchT = nod * (0.1 + I.bang * 0.32) - 0.03; // just enjoying the song tyT = Math.max(0, -nod) * 0.01; rollT = Math.sin(ph / 2) * 0.04;
         frame = I.bang > 0.15 && this.want === 'neutral' ? 'closed' : frame; // with a section open he keeps its face and just nods
       }
@@ -278,7 +281,8 @@ export class Rig {
     this.vidCover = clamp((this.vidCover || 0) + (want ? 1 : -1) * dt / 0.2, 0, 1);
     if (want) this.vidSide = this.vid < 0 ? -1 : 1;
     // headbang: the drawn loop, its frame chosen by the beat phase so the bottom of the nod lands on the beat
-    const bangOn = heavy && this.clips.bang;
+    const bangOn = (heavy || groove >= 0) && this.clips.bang;
+    if (groove >= 0) { const lv = clamp(I.bang / 0.78, 0, 1); this.grooveK = Math.round(groove * (1 + 2 * lv)); this.grooveDy = groove * (0.006 + 0.018 * lv); } else this.grooveK = -1;
     this.bangCover = clamp((this.bangCover || 0) + (bangOn ? 1 : -1) * dt / 0.12, 0, 1);
     if (this.clips.bang) { const B = this.clips.bang; this.bangF = ((((I.phase - 0.5 + B.bottom) % 1) + 1) % 1) * B.count; }
 
@@ -319,8 +323,9 @@ export class Rig {
         this._draw(this.grid.eyes, this.box.eyes, 1, this.tex.eyes, this.tex.eyes, fx - i0, rig, 0, 0, [j * w, i0 * h, w, h], [j * w, (i0 + 1) * h, w, h]);
       }
       // open mouths drop the chin: the goatee hangs from where the chin is in that drawing
-      const GDY = {}, dyA = GDY[pa] || 0, dyB = GDY[pb] || 0, dy = (dyA + (dyB - dyA) * this.mix) / 1024;
-      const gbx = this.box.goat; this._draw(this.grid.goat, [gbx[0], gbx[1] + dy, gbx[2], gbx[3] + dy], 2, this.tex.goatee_neutral, null, 1, rig);
+      // open mouths: the goatee grows from right under the lower lip (its top is stretched up to meet it)
+      const LIFT = { laugh: 30, scream: 16, excited: 6 }, lA = LIFT[pa] || 0, lB = LIFT[pb] || 0, lift = (lA + (lB - lA) * this.mix) / 1024;
+      const gbx = this.box.goat; this._draw(this.grid.goat, [gbx[0], gbx[1] - lift, gbx[2], gbx[3]], 2, this.tex.goatee_neutral, null, 1, rig);
       setW(wh); this._draw(this.grid.big, this.box.full, 1, this.tex.hair, null, 1, rig);
     }
     if (cover > 0) {
@@ -330,10 +335,11 @@ export class Rig {
       this._draw(this.grid.quad, this.box.full, 0, A, B, f - k, cover);
     }
     if (bc > 0 && this.clips.bang) {
-      const n = this.clips.bang.count, f = this.bangF || 0, k = Math.floor(f) % n;
+      const n = this.clips.bang.count, f = this.bangF || 0, k = this.grooveK >= 0 ? this.grooveK : Math.floor(f) % n;
       const A = this._vidFrame(0, 'bang', k), B = this._vidFrame(1, 'bang', (k + 1) % n);
       setW({ yaw: 0, pitch: 0, roll: 0, squash: 1, tx: 0, ty: 0 });
-      this._draw(this.grid.quad, this.box.full, 0, A, B, 0, bc); // hard cuts: blending fast-moving drawn frames ghosts the face
+      const gy = this.grooveK >= 0 ? this.grooveDy : 0, bf = this.box.full;
+      this._draw(this.grid.quad, [bf[0], bf[1] + gy, bf[2], bf[3] + gy], 0, A, B, 0, bc); // hard cuts: blending fast-moving drawn frames ghosts the face
     }
   }
 }
