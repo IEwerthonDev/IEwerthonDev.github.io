@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612041229';
-const V = '?v=2612041229'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612041240';
+const V = '?v=2612041240'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -342,7 +342,6 @@ export class Rig {
     const w = this.w, wh = this.wh, chin = this._warp(this.pivot, w);
     const setW = (o) => { gl.uniform4f(this.u.uWarp, o.yaw, o.pitch, o.roll, o.squash); gl.uniform2f(this.u.uT, o.tx, o.ty); };
     setW({ yaw: 0, pitch: 0, roll: 0, squash: 1, tx: 0, ty: 0 });
-    this._draw(this.grid.quad, this.box.full, 0, this.tex.body);
     // how much the drawn turn covers the rig (fades in over the first few degrees)
     const vname = (this.vidSide || -1) < 0 ? 'turnL' : 'turnR';
     const ss = (x) => x * x * (3 - 2 * x);   // smoothstep: transitions ease in and out
@@ -350,6 +349,8 @@ export class Rig {
     // the still drawing stays fully opaque underneath while a clip fades in over it: a real cross-dissolve, no see-through dip
     const rig = Math.max(cover, bc) >= 0.999 ? 0 : 1;
     const em = ss(this.mix);
+    // the clips carry their own shoulders: once one fully covers, the still body underneath is not drawn (no double shoulder line)
+    if (Math.max(cover, bc) < 0.999) this._draw(this.grid.quad, this.box.full, 0, this.tex.body);
     gl.uniform1f(this.u.uTurn, 0);
     if (rig > 0.001) {
       setW(w);
