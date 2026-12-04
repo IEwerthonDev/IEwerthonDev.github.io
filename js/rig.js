@@ -134,11 +134,14 @@ export class Rig {
     });
   }
   _resize() {
+    // the buffers are sized for the biggest the face ever gets on this screen (open sections zoom it in),
+    // so opening or closing a section only rescales them in CSS and never reallocates GPU memory
     const r = this.c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-    const w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr));
-    if (w === this.c.width && h === this.c.height && this._sized) return; this._sized = true;
-    this.c.width = w; this.c.height = h;
-    this.fx.resize(r.width, r.height, dpr);
+    const most = matchMedia('(max-width: 760px)').matches ? innerWidth * 1.12 : Math.max(innerHeight, Math.min(innerWidth * 0.72, innerHeight));
+    const S = Math.max(r.width, r.height, most), px = Math.max(64, Math.min(2048, Math.round(S * dpr)));
+    if (this._sized && Math.abs(px - this.c.width) / px < 0.04) return; this._sized = true;
+    this.c.width = px; this.c.height = px;
+    this.fx.resize(S, S, px / S);
   }
   // turn displacement at an image point (bilinear on the mesh grid)
   _turnD(p, t) {
