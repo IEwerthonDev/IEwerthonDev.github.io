@@ -1,7 +1,7 @@
-import { content, sections, links } from './content.js?v=2612041613';
-import { Rig } from './rig.js?v=2612041613';
-import { Music, loadYT } from './music.js?v=2612041613';
-import { initExtras } from './extras.js?v=2612041613';
+import { content, sections, links } from './content.js?v=2612041629';
+import { Rig } from './rig.js?v=2612041629';
+import { Music, loadYT } from './music.js?v=2612041629';
+import { initExtras } from './extras.js?v=2612041629';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -116,6 +116,20 @@ function close() {
   history.replaceState(null, '', location.pathname + location.search);
 }
 
+let previewObserver = null;
+function watchPreviews() {
+  previewObserver?.disconnect();
+  const videos = [...document.querySelectorAll('#panel-body video.preview')];
+  if (!videos.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  previewObserver = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (e.isIntersecting) e.target.play().catch(() => {});
+      else e.target.pause();
+    }
+  }, { threshold: 0.4 });
+  videos.forEach((v) => previewObserver.observe(v));
+}
+
 function fillPanel(id) {
   const c = content[lang]; $('#panel-title').textContent = c.titles[id]; $('#panel-sub').textContent = c.flavour[id];
   const ext = (u, label) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(label)}</a>`;
@@ -129,6 +143,7 @@ function fillPanel(id) {
     // each project is a Path of Exile item; rarity says how much weight it carries
     projects: () => `<div class="items">${c.projects.map((p, i) => `${p.rarity === 'magic' && c.projects[i - 1]?.rarity !== 'magic' ? `<h3 class="relics">${lang === 'pt' ? 'Relíquias de estudo' : 'Study relics'}</h3>` : ''}<article class="uitem" data-rarity="${esc(p.rarity || 'unique')}">
       <header><h3>${esc(p.name)}</h3><span class="base">${esc(p.base || '')}</span></header>
+      ${p.preview ? `<video class="preview" src="assets/previews/${p.preview}.mp4" poster="assets/previews/${p.preview}.jpg" muted loop playsinline preload="none" aria-label="${esc((lang === 'pt' ? 'Prévia em vídeo de ' : 'Video preview of ') + p.name)}"></video>` : ''}
       <div class="uitem-body">
         <p class="implicit">${esc(p.what)}</p>
         <hr>
@@ -146,6 +161,7 @@ function fillPanel(id) {
       <dl class="games">${links.games.map((g) => `<div><dt>${esc(g.k)}</dt><dd>${g.url ? ext(g.url, g.v) : esc(g.v)}</dd></div>`).join('')}</dl>`,
   };
   $('#panel-body').innerHTML = html[id]();
+  watchPreviews();
 }
 
 // ---------- player ----------

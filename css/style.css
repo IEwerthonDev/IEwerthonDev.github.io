@@ -142,6 +142,7 @@ body[data-state="open"] .top .role { opacity: 0; }
 .uitem h3 { margin: 0; color: var(--unique); font: 400 1.35rem/1.15 'Georgia', serif; font-variant: small-caps; letter-spacing: .02em; }
 .uitem .base { display: block; color: var(--unique); font-variant: small-caps; font-size: 1.05rem; opacity: .9; }
 .uitem-body { padding: 1rem 1.2rem .4rem; }
+.uitem .preview { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; background: #000; border-bottom: 1px solid #2a2a2a; }
 .uitem .implicit { color: #A39E96; font-size: .98rem; line-height: 1.5; margin: 0; }
 .uitem hr { border: 0; height: 1px; margin: .9rem auto; width: 70%; background: linear-gradient(90deg, transparent, #6B4E36, transparent); }
 .uitem .affixes { list-style: none; margin: 0; padding: 0; color: var(--mod); font-size: 1rem; line-height: 1.6; }
