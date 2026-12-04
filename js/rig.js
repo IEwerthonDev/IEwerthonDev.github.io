@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612041317';
-const V = '?v=2612041317'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612041331';
+const V = '?v=2612041331'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -109,7 +109,7 @@ export class Rig {
   setExpression(name, fx) { this.want = EXPR.includes(name) ? name : 'neutral'; this.fx.mode(fx || null); }
   /** a short performed reaction when a section is opened */
   react(kind) { this.reaction = { kind, t: 0 }; this.fx.burst(kind); }
-  setBang(active, intensity, phase) { this.in.active = active; this.in.bangT = active ? intensity : 0; this.in.phase = phase; }
+  setBang(active, intensity, phase, accent = 1) { this.in.active = active; this.in.bangT = active ? intensity : 0; this.in.phase = phase; this.in.accent = accent; }
 
   async _loadClips(dir) {
     for (const name of ['turnL', 'turnR', 'bang', 'groove']) {
@@ -256,7 +256,9 @@ export class Rig {
         frame = hit > 0.3 ? 'scream' : 'closed';
         if (this.prevPhase < 0.5 && I.phase >= 0.5) this.fx.hit(I.bang);
       } else if (this.clips.bang && !exprOn) { // groove: the drawn calm frames (eyes shut, mouth closed), a gentle nod on the beat
-        groove = Math.pow((1 - Math.cos(ph)) / 2, 1.6);
+        // a real nod: a short hang at the top, the head drops into the beat (phase 0.5) and comes back up slower
+        const u = I.phase; groove = u < 0.5 ? Math.pow(clamp((u - 0.08) / 0.42, 0, 1), 2.2) : Math.pow(1 - (u - 0.5) / 0.5, 1.6);
+        groove *= I.accent ?? 1;
         pitchT = 0; yawT *= 0.3; rollT = 0;
       } else { // a section is open: keep its face and just nod
         const nod = Math.sin(ph); pitchT = nod * (0.1 + I.bang * 0.32) - 0.03; // just enjoying the song tyT = Math.max(0, -nod) * 0.01; rollT = Math.sin(ph / 2) * 0.04;
@@ -302,17 +304,20 @@ export class Rig {
     // following the cursor and banging when the visitor turns the sound on answer their own actions,
     // so they stay on with reduced motion; idle sway and particles are what reduced motion turns off
     const vidOk = NEUTRALS.includes(frame) && !heavy && !I.active;
-    this.w = { yaw: vidOk ? 0 : yaw, pitch, roll, squash, tx: 0, ty, turn: 0 };
+    const still = 1 - (this.vidCover || 0);
+    this.w = { yaw: vidOk ? 0 : yaw, pitch: vidOk ? pitch * still : pitch, roll: vidOk ? roll * still : roll, squash, tx: 0, ty: vidOk ? ty * still : ty, turn: 0 };
     this.wh = { ...this.w, squash: squash * (1 + (hty - ty) * 0.6), ty: ty + (hty - ty) * 0.35 }; // hair stays on the head
     this.vid = vidOk && this.clips[yaw < 0 ? 'turnL' : 'turnR'] ? clamp(yaw, -1, 1) : 0;
     // drawn turn in or out: decided with hysteresis and faded over time, so a cursor resting near the
     // centre never flickers between the front drawing and the first frame of the clip
-    const want = Math.abs(this.vid) > (this.vidOn ? 0.07 : 0.13); this.vidOn = want;
-    this.vidCover = clamp((this.vidCover || 0) + (want ? 1 : -1) * dt / 0.32, 0, 1);
-    if (want) this.vidSide = this.vid < 0 ? -1 : 1;
+    // the drawn turn takes over with the motion itself: its first frames melt out of the still, so the
+    // cover follows how far the head has turned (no timed fade, no visible swap)
+    const av = Math.abs(this.vid);
+    if (av > 0.004) this.vidSide = this.vid < 0 ? -1 : 1;
+    this.vidCover = clamp((av - 0.004) / 0.06, 0, 1);
     // headbang: the drawn loop, its frame chosen by the beat phase so the bottom of the nod lands on the beat
     const bangOn = (heavy || groove >= 0) && this.clips.bang;
-    if (groove >= 0) { const lv = clamp(I.bang / 0.78, 0, 1), gn = this.clips.groove?.count || 4; const real = this.clips.groove?.real; this.grooveK = groove * (real ? 0.55 + 0.45 * lv : (1 + 2 * lv) / 3) * (gn - 1); this.grooveDy = real ? 0 : groove * (0.006 + 0.018 * lv); } else this.grooveK = -1;   // same nod as the original groove, on HQ frames
+    if (groove >= 0) { const lv = clamp(I.bang / 0.78, 0, 1), gn = this.clips.groove?.count || 4; const real = this.clips.groove?.real; this.grooveK = groove * (real ? 0.3 + 0.7 * Math.pow(lv, 1.5) : (1 + 2 * lv) / 3) * (gn - 1); this.grooveDy = real ? 0 : groove * (0.006 + 0.018 * lv); } else this.grooveK = -1;   // same nod as the original groove, on HQ frames
     this.bangCover = clamp((this.bangCover || 0) + (bangOn ? 1 : -1) * dt / 0.28, 0, 1);
     if (this.clips.bang) {
       const B = this.clips.bang;

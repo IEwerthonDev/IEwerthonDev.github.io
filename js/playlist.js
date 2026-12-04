@@ -6,12 +6,12 @@
 // music changes, T on each beat to measure the tempo, then E to copy the JSON.
 const yt = (artist, title, youtube, bpm, intro = 8, body = 0.85, extra = []) => ({
   artist, title, youtube, bpm, offset: 0,
-  sections: [[0, intro ? 0.45 : body], ...(intro ? [[intro, body]] : []), ...extra],
+  sections: [[0, intro ? 0.25 : body], ...(intro ? [[intro, body]] : []), ...extra],
 });
 
 // Songs mapped from their audio (section by section): C calm sway, R opening riff (nods, eyes shut),
 // G groove (nods), H truly heavy (full headbang). offset = first full-band hit, so the beat grid lines up.
-const L = { C: 0.42, R: 0.55, G: 0.66, H: 0.95 };   // calm parts groove too, just softer
+const L = { C: 0.22, R: 0.55, G: 0.66, H: 0.95 };
 const map = (artist, title, youtube, bpm, offset, parts) => ({
   artist, title, youtube, bpm, offset, sections: parts.map(([t, k]) => [t, L[k]]),
 });
@@ -59,6 +59,23 @@ export const playlist = [
   map('Vazio', 'Ritual de Destruição', 'UH_0-cWcCdo', 90, 5, [[0, 'R'], [5, 'H'], [21, 'G'], [34, 'H'], [60, 'G'], [77, 'H'], [119, 'C'], [148, 'G'], [154, 'H']]),
   map('Vazio', 'Elementais da Matéria Escura', 'ti0HpFsNKvk', 115, 29, [[0, 'C'], [29, 'R'], [58, 'G'], [68, 'H'], [147, 'G'], [166, 'H']]),
   map('Vazio', 'Eterno Aeon Obscuro', 'wx1L5UhWwH0', 114, 11, [[0, 'C'], [11, 'R'], [22, 'H'], [90, 'G'], [113, 'H'], [127, 'G'], [148, 'H']]),
+  yt('Ghost', 'Mary On A Cross', 'seJ83vfHoIU', 130, 4, 0.66),
+  yt('Ghost', 'Square Hammer', 'M6n0XBJqLfM', 140, 14, 0.72),
+  yt('Ghost', 'Dance Macabre', 'tjjH8b3NA8c', 125, 0, 0.66),
+  yt('Ghost', 'Lachryma', 'wFeLagJTj68', 95, 10, 0.8),
+  yt('Ghost', 'Year Zero', 'wUu5cAFpDjI', 110, 30, 0.85),
+  yt('Rammstein', 'Mein Herz brennt', 'Cp31A_iqoDw', 87, 50, 0.9),
+  yt('Rammstein', 'Du hast', 'kiw_VxQ2oXo', 125, 13, 0.95),
+  yt('Rammstein', 'Sonne', 'KUZ7jG7BKE8', 84, 15, 0.95),
+  yt('Rammstein', 'Mein Teil', 'ITcj8mePex0', 120, 20, 0.9),
+  yt('Rammstein', 'Ohne dich', '60ZFYYqIzIQ', 70, 0, 0.3, [[150, 0.6]]),
+  yt('Puscifer', "Rev 22:20 (Don't Shoot The Messenger Version)", 'FcpM6xOi0GU', 90, 0, 0.55),
+  yt('Puscifer', 'The Mission (M Is For Milla Mix)', 'RkESKJ0d4iI', 100, 0, 0.6),
+  yt('Puscifer', 'No Angel', 'oVpEdd-N4BA', 75, 0, 0.3),
+  yt('Dream Theater', 'Strange Déjà Vu', 'mSiNpUnUy1w', 122, 0, 0.7),
+  yt('Dream Theater', 'Night Terror', 'ZxEk4csgD4g', 120, 10, 0.85),
+  yt('Porcupine Tree', 'Arriving Somewhere But Not Here', 'EcutlZFCDoc', 70, 0, 0.25, [[200, 0.55]]),
+  yt('Porcupine Tree', 'Trains', 'SvFAZtYFOBE', 115, 0, 0.5),
 ];
 
 // Played only if YouTube can't be reached at all.

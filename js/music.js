@@ -3,7 +3,7 @@
 //   synth   – an original riff generated in the browser (no copyright, always available)
 //   file    – an audio file you have the rights to; beat comes from its BPM or live analysis
 //   youtube – licensed playback via the YouTube player; a hand-written section map drives the bang
-import { playlist, fallback } from './playlist.js?v=2612041317';
+import { playlist, fallback } from './playlist.js?v=2612041331';
 
 const shuffle = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -68,7 +68,7 @@ class SynthTrack {
     // smooth the switch over the last beat of a section
     const nextHeavy = this._section(bar + 1) === 'heavy', inBar = (beats % 4) / 4;
     let intensity = heavy ? 1 : 0.18; if (nextHeavy !== heavy && inBar > 0.75) intensity += ((nextHeavy ? 1 : 0.18) - intensity) * (inBar - 0.75) * 4;
-    return { intensity, phase: heavy ? beats % 1 : (beats / 2) % 1 };
+    return { intensity, phase: ((heavy ? beats : beats / 2) + 0.5) % 1, accent: 1 };
   }
 }
 
@@ -89,7 +89,8 @@ class FileTrack {
     if (this.def.bpm) {   // known tempo: phase locked to the clock, intensity from the map or the level
       const beats = (t - (this.def.offset || 0)) * this.def.bpm / 60;
       const intensity = this.def.sections ? mapIntensity(this.def.sections, t) : this._level();
-      return { intensity, phase: intensity < 0.4 || (intensity > 0.78 && this.def.bpm > 150) ? (((beats / 2) % 1) + 1) % 1 : ((beats % 1) + 1) % 1 }; // calm sways every 2 beats; groove and heavy hit every beat (half time only for very fast songs)
+      if (this.def.sections) return beatState(this.def, t);
+      return { intensity, phase: (((beats + 0.5) % 1) + 1) % 1, accent: 1 };
     }
     // unknown tempo: low-band onsets estimate the period
     const lvl = this._level(), dt = t - this.prevT; this.prevT = t;
@@ -101,6 +102,18 @@ class FileTrack {
     this.an.getByteFrequencyData(this.buf); let low = 0; for (let i = 1; i < 24; i++) low += this.buf[i]; low /= 23 * 255;
     this.peak = Math.max(this.peak * 0.9995, low); return clamp((low / this.peak - 0.35) / 0.55);
   }
+}
+
+/** Beat clock -> what the headbang needs. phase 0.5 is ON the beat (the bottom of the nod);
+ *  calm parts sway every 2 beats, groove and heavy hit every beat (very fast songs: every 2), bar downbeats hit a bit harder. */
+const LEAD = 0.05;   // the head starts dropping a hair early, the way a listener anticipates the beat
+function beatState(def, t) {
+  const intensity = mapIntensity(def.sections || [[0, 0.6]], t);
+  const beats = (t + LEAD - (def.offset || 0)) * def.bpm / 60;
+  const half = intensity < 0.4 || (intensity > 0.78 && def.bpm > 150);
+  const b = half ? beats / 2 : beats, phase = (((b + 0.5) % 1) + 1) % 1;
+  const idx = Math.round(b), perBar = half ? 2 : 4, accent = ((idx % perBar) + perBar) % perBar === 0 ? 1 : 0.82;
+  return { intensity, phase, accent };
 }
 
 // ---------------- YouTube ----------------
@@ -129,10 +142,13 @@ class YouTubeTrack {
   get duration() { return this.player?.getDuration?.() ?? 0; }
   stop() { this.player?.destroy?.(); this.mount.hidden = true; }
   read() {
-    const t = this.player?.getCurrentTime?.() ?? 0; const playing = this.player?.getPlayerState?.() === 1;
-    if (!playing) return { intensity: 0, phase: 0 };
-    const beats = (t - (this.def.offset || 0)) * this.def.bpm / 60; const intensity = mapIntensity(this.def.sections || [[0, 0.6]], t);
-    return { intensity, phase: intensity < 0.4 || (intensity > 0.78 && this.def.bpm > 150) ? (((beats / 2) % 1) + 1) % 1 : ((beats % 1) + 1) % 1 }; // calm sways every 2 beats; groove and heavy hit every beat (half time only for very fast songs)
+    const playing = this.player?.getPlayerState?.() === 1;
+    if (!playing) { this.clock = null; return { intensity: 0, phase: 0, accent: 1 }; }
+    // the player reports its time in coarse steps; a local clock runs smoothly between them and is gently pulled back to it
+    const yt = this.player.getCurrentTime?.() ?? 0, now = performance.now() / 1000;
+    if (!this.clock || Math.abs(this.clock.t + (now - this.clock.at) - yt) > 0.25) this.clock = { t: yt, at: now };
+    else { const cur = this.clock.t + (now - this.clock.at); this.clock = { t: cur + (yt - cur) * 0.04, at: now }; }
+    return beatState(this.def, this.clock.t);
   }
 }
 

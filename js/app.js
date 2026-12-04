@@ -1,6 +1,6 @@
-import { content, sections, links } from './content.js?v=2612041317';
-import { Rig } from './rig.js?v=2612041317';
-import { Music, loadYT } from './music.js?v=2612041317';
+import { content, sections, links } from './content.js?v=2612041331';
+import { Rig } from './rig.js?v=2612041331';
+import { Music, loadYT } from './music.js?v=2612041331';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -217,19 +217,19 @@ addEventListener('resize', () => requestAnimationFrame(drawLines));
 faceWrap.addEventListener('transitionend', () => { if (!openId) drawLines(); });
 
 function loop() {
-  const { intensity, phase } = music.read();
+  const { intensity, phase, accent = 1 } = music.read();
   // sound on is an explicit opt-in, so the headbang runs even with reduced motion; it pauses while hovering a topic
   const fb = window.__forceBang; // test hook: { intensity, bpm }
-  if (fb) face.setBang(true, fb.intensity, ((performance.now() / 1000) * fb.bpm / 60) % 1);
+  if (fb) face.setBang(true, fb.intensity, ((performance.now() / 1000) * fb.bpm / 60 + 0.5) % 1);
   else {
-    // the section map marks where each song really gets heavy, so the level follows it closely (a short ease, no long build-up)
+    // calm and groove blend over a couple of seconds; the heavy parts (marked in the section map) come in on the hit
     const target = music.on ? Math.min(intensity, openId ? 0.45 : 1) : 0, now = performance.now();
     const dt = Math.min(0.1, (now - (loop.t || now)) / 1000); loop.t = now;
     if (music.on && !loop.was) loop.lvl = 0; loop.was = music.on;
-    loop.lvl = (loop.lvl || 0) + (target - (loop.lvl || 0)) * (1 - Math.exp(-dt / (target > (loop.lvl || 0) ? 0.25 : 0.4)));
-    face.setBang(music.on && !hoverId, loop.lvl, phase);
+    loop.lvl = (loop.lvl || 0) + (target - (loop.lvl || 0)) * (1 - Math.exp(-dt / (target > (loop.lvl || 0) ? (target > 0.85 ? 0.3 : 2.2) : 0.5)));
+    face.setBang(music.on && !hoverId, loop.lvl, phase, accent);
   }
-  document.body.style.setProperty('--beat', music.on ? (Math.pow(1 - phase, 3) * intensity).toFixed(3) : 0);
+  document.body.style.setProperty('--beat', music.on ? (Math.pow(1 - ((phase + 0.5) % 1), 3) * intensity).toFixed(3) : 0);
   $('#bar').style.width = `${(music.progress() * 100).toFixed(2)}%`;
   const eq = document.querySelectorAll('#pl-list [aria-current="true"] .eq b');
   eq.forEach((b, k) => b.style.setProperty('--h', music.on ? Math.abs(Math.sin(phase * Math.PI * 2 + k * 1.3)) * (0.3 + intensity * 0.7) : 0));
