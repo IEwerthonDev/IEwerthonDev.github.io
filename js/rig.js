@@ -3,8 +3,8 @@
 //   hair (same warp, lags behind on a spring)  ·  goatee (pinned to the chin, swings with physics)
 // Expressions swap like anime frames; eyes blink and dart; the headbang is a real nod with
 // secondary motion. Plain WebGL1, no dependencies.
-import { FX } from './fx.js?v=2612040007';
-const V = '?v=2612040007'; // same stamp as the imports: textures always match the code
+import { FX } from './fx.js?v=2612040010';
+const V = '?v=2612040010'; // same stamp as the imports: textures always match the code
 
 const VS = `
 attribute vec2 aUV, aDL, aDR;
@@ -263,12 +263,14 @@ export class Rig {
     spring(s.ga, -roll * 0.6, 70, 4.5, dt); s.ga.v += -ax * 0.0009 * dt * 60; s.ga.x = clamp(s.ga.x, -0.45, 0.45);
     spring(s.gs, 0, 90, 6, dt); s.gs.v += ay * 0.0006 * dt * 60; s.gs.x = clamp(s.gs.x, -0.15, 0.25);
     // turning is done by the drawn frames (below); the mesh only adds a hint of yaw at the front
-    const vidOk = NEUTRALS.includes(frame) && !heavy && !I.active && !R;
+    // following the cursor and banging when the visitor turns the sound on answer their own actions,
+    // so they stay on with reduced motion; idle sway and particles are what reduced motion turns off
+    const vidOk = NEUTRALS.includes(frame) && !heavy && !I.active;
     this.w = { yaw: vidOk ? 0 : yaw, pitch, roll, squash, tx: 0, ty, turn: 0 };
     this.wh = { ...this.w, squash: squash * (1 + (hty - ty) * 0.6), ty: ty + (hty - ty) * 0.35 }; // hair stays on the head
     this.vid = vidOk && this.clips[yaw < 0 ? 'turnL' : 'turnR'] ? clamp(yaw, -1, 1) : 0;
     // headbang: the drawn loop, its frame chosen by the beat phase so the bottom of the nod lands on the beat
-    const bangOn = heavy && this.clips.bang && !R;
+    const bangOn = heavy && this.clips.bang;
     this.bangCover = clamp((this.bangCover || 0) + (bangOn ? 1 : -1) * dt / 0.12, 0, 1);
     if (this.clips.bang) { const B = this.clips.bang; this.bangF = ((((I.phase - 0.5 + B.bottom) % 1) + 1) % 1) * B.count; }
 
