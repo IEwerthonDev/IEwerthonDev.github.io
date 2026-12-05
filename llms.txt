@@ -56,10 +56,10 @@ Architecture: Clean Architecture, DDD, SOLID, REST APIs, event-driven design and
 
 ## Projects
 
-### System Design Quest
-A browser game for learning system design. The simulation follows real request flow: queueing, cache misses, replicas, failover, retries and monthly cost. Chaos breaks your design the way production would, missions come with cost caps, there is an incident mode with postmortems, XP and achievements, and the mentor can use the AI you already pay for.
+### Systems Grimoire
+A system design game in the browser. You build the architecture with load balancers, caches, queues and databases, the simulator throws thousands of requests per second at it and shows where it chokes. Inject disasters like instance crashes and traffic spikes, and at the end two AI judges grade it and tell you what to improve. The canvas has search and keyboard shortcuts, and it works on phones in portrait and landscape.
 Tech: TypeScript, Nx, queueing simulation, chaos engineering, LLMs
-Live: https://system-design-quest.vercel.app
+Live: https://systems-grimoire.vercel.app
 Code: https://github.com/IEwerthonDev/system-design-quest
 
 ### Harpia Radar
@@ -189,10 +189,10 @@ Arquitetura: Clean Architecture, DDD, SOLID, APIs REST, orientação a eventos e
 
 ## Projetos
 
-### System Design Quest
-Jogo no navegador pra aprender system design. A simulação segue o fluxo real das requisições: fila, cache miss, réplica, failover, retry e custo por mês. O caos derruba o seu desenho do jeito que a produção derrubaria, tem missões com teto de custo, modo incidente com postmortem, XP e conquistas, e o mentor pode usar a IA que você assina.
+### Systems Grimoire
+Jogo de system design no navegador. Você monta a arquitetura com load balancer, cache, fila e banco, o simulador joga milhares de requisições por segundo nela e mostra onde ela engasga. Dá pra injetar desastres, como queda de instância e pico de tráfego, e no fim dois juízes de IA dão a nota e dizem o que melhorar. O canvas tem busca e atalhos de teclado, e funciona no celular em pé e deitado.
 Tech: TypeScript, Nx, simulação de filas, chaos engineering, LLMs
-Live: https://system-design-quest.vercel.app
+Live: https://systems-grimoire.vercel.app
 Code: https://github.com/IEwerthonDev/system-design-quest
 
 ### Harpia Radar
