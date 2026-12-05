@@ -56,6 +56,12 @@ Architecture: Clean Architecture, DDD, SOLID, REST APIs, event-driven design and
 
 ## Projects
 
+### System Design Quest
+A browser game for learning system design. The simulation follows real request flow: queueing, cache misses, replicas, failover, retries and monthly cost. Chaos breaks your design the way production would, missions come with cost caps, there is an incident mode with postmortems, XP and achievements, and the mentor can use the AI you already pay for.
+Tech: TypeScript, Nx, queueing simulation, chaos engineering, LLMs
+Live: https://system-design-quest.vercel.app
+Code: https://github.com/IEwerthonDev/system-design-quest
+
 ### Harpia Radar
 The health of the open source projects Brazil depends on, updated daily. It shows which projects are active but carried by a single person, so the community knows where to help.
 Tech: PHP, Docker, GitHub Actions, open data
@@ -66,12 +72,6 @@ Code: https://github.com/IEwerthonDev/harpia-radar
 AI-assisted issue triage for any GitHub repository, born from the piled-up issue queues I saw across open source projects while building Harpia Radar. Deterministic rules settle the obvious before any model is called, the model's output is validated by code, and nothing is written to GitHub until a person approves. It ships with an eval of 40 labeled issues: rules alone get 92.5% right on type and on priority.
 Tech: PHP 8.3, Symfony 7, LLMs, automated evals
 Code: https://github.com/IEwerthonDev/sentinela
-
-### System Design Quest
-A browser game for learning system design. The simulation follows real request flow: queueing, cache misses, replicas, failover, retries and monthly cost. Chaos breaks your design the way production would, and the mentor can use the AI you already pay for.
-Tech: TypeScript, Nx, queueing simulation, chaos engineering, LLMs
-Live: https://system-design-quest.vercel.app
-Code: https://github.com/IEwerthonDev/system-design-quest
 
 ### Trancify
 Multi-tenant scheduling SaaS for Afro braiding salons, with an admin panel, salon dashboard and public booking page.
@@ -189,6 +189,12 @@ Arquitetura: Clean Architecture, DDD, SOLID, APIs REST, orientação a eventos e
 
 ## Projetos
 
+### System Design Quest
+Jogo no navegador pra aprender system design. A simulação segue o fluxo real das requisições: fila, cache miss, réplica, failover, retry e custo por mês. O caos derruba o seu desenho do jeito que a produção derrubaria, tem missões com teto de custo, modo incidente com postmortem, XP e conquistas, e o mentor pode usar a IA que você assina.
+Tech: TypeScript, Nx, simulação de filas, chaos engineering, LLMs
+Live: https://system-design-quest.vercel.app
+Code: https://github.com/IEwerthonDev/system-design-quest
+
 ### Harpia Radar
 A saúde dos projetos open source dos quais o Brasil depende, atualizada todo dia. Mostra quais projetos estão ativos mas carregados por uma pessoa só, pra comunidade saber onde ajudar.
 Tech: PHP, Docker, GitHub Actions, dados abertos
@@ -199,12 +205,6 @@ Code: https://github.com/IEwerthonDev/harpia-radar
 Triagem de issues com IA pra qualquer repositório do GitHub, nascida das filas de issues acumuladas que vi nos projetos open source enquanto montava o Harpia Radar. Regras determinísticas resolvem o óbvio antes de chamar qualquer modelo, a resposta do modelo é validada pelo código e nada é escrito no GitHub sem uma pessoa aprovar. Tem avaliação com 40 issues rotuladas: só com as regras, 92,5% de acerto em tipo e em prioridade.
 Tech: PHP 8.3, Symfony 7, LLMs, avaliação automatizada
 Code: https://github.com/IEwerthonDev/sentinela
-
-### System Design Quest
-Jogo no navegador pra aprender system design. A simulação segue o fluxo real das requisições: fila, cache miss, réplica, failover, retry e custo por mês. O caos derruba o seu desenho do jeito que a produção derrubaria, e o mentor pode usar a IA que você assina.
-Tech: TypeScript, Nx, simulação de filas, chaos engineering, LLMs
-Live: https://system-design-quest.vercel.app
-Code: https://github.com/IEwerthonDev/system-design-quest
 
 ### Trancify
 SaaS multi-tenant de agendamento para salões de tranças afro, com painel de admin, área do salão e página pública de agendamento.
