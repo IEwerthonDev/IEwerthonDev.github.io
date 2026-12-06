@@ -57,7 +57,7 @@ Architecture: Clean Architecture, DDD, SOLID, REST APIs, event-driven design and
 ## Projects
 
 ### Systems Grimoire
-A system design game in the browser. Right on the home page you drag the traffic from 500 to 80k requests per second and watch the horde take nodes down live. In the game, you build the architecture with load balancers, caches, queues and databases, the simulator throws thousands of requests per second at it and shows where it chokes. Inject disasters like instance crashes and traffic spikes, and at the end two AI judges grade it and tell you what to improve. The canvas has search and keyboard shortcuts, and it works on phones in portrait and landscape.
+A system design game in the browser, with 5 missions that go from a URL shortener to a delivery app. Each mission starts with napkin math, like how many writes per second or how much storage in 5 years. Then you build the architecture with load balancers, caches, queues and databases, and the mission goals are checked live while you draw. Traffic goes from 500 to 1 million requests per second, the simulator shows where the design chokes, and you can inject disasters like instance crashes and traffic spikes. AI judges grade it, and after the seal an interviewer asks things like "what if traffic is 10 times bigger?", which the simulator checks against your design. It works on phones in portrait and landscape.
 Tech: TypeScript, Nx, queueing simulation, chaos engineering, LLMs
 Live: https://systems-grimoire.vercel.app/
 Code: https://github.com/IEwerthonDev/system-design-quest
@@ -190,7 +190,7 @@ Arquitetura: Clean Architecture, DDD, SOLID, APIs REST, orientação a eventos e
 ## Projetos
 
 ### Systems Grimoire
-Jogo de system design no navegador. Logo na página inicial você arrasta o tráfego de 500 até 80 mil requisições por segundo e vê a horda derrubar os nós ao vivo. No jogo, você monta a arquitetura com load balancer, cache, fila e banco, o simulador joga milhares de requisições por segundo nela e mostra onde ela engasga. Dá pra injetar desastres, como queda de instância e pico de tráfego, e no fim dois juízes de IA dão a nota e dizem o que melhorar. O canvas tem busca e atalhos de teclado, e funciona no celular em pé e deitado.
+Jogo de system design no navegador, com 5 missões que vão do encurtador de links ao app de entregas. Cada missão começa com contas de guardanapo, tipo quantas escritas por segundo ou quanto espaço em 5 anos. Aí você monta a arquitetura com load balancer, cache, fila e banco, e as metas da missão são checadas ao vivo enquanto desenha. O tráfego vai de 500 a 1 milhão de requisições por segundo, o simulador mostra onde o desenho engasga e dá pra injetar desastres, como queda de instância e pico de tráfego. Juízes de IA dão a nota, e depois do selo um entrevistador pergunta coisas como "e se o tráfego for 10 vezes maior?", que o simulador confere no seu desenho. Funciona no celular em pé e deitado.
 Tech: TypeScript, Nx, simulação de filas, chaos engineering, LLMs
 Live: https://systems-grimoire.vercel.app/
 Code: https://github.com/IEwerthonDev/system-design-quest
