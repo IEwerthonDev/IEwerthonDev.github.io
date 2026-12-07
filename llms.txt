@@ -57,10 +57,10 @@ Architecture: Clean Architecture, DDD, SOLID, REST APIs, event-driven design and
 ## Projects
 
 ### Systems Grimoire
-A system design game in the browser, with 5 missions that go from a URL shortener to a delivery app. Each mission starts with napkin math, like how many writes per second or how much storage in 5 years. Then you build the architecture with load balancers, caches, queues and databases, and the mission goals are checked live while you draw. Traffic goes from 500 to 1 million requests per second, the simulator shows where the design chokes, and you can inject disasters like instance crashes and traffic spikes. AI judges grade it, and after the seal an interviewer asks things like "what if traffic is 10 times bigger?", which the simulator checks against your design. It works on phones in portrait and landscape.
-Tech: TypeScript, Nx, queueing simulation, chaos engineering, LLMs
+A system design game in the browser, with 5 missions taken from the ones that show up most in interviews, from a URL shortener to a delivery app. You do the math, sign a contract with the requirements you promise and draw the architecture. Then the simulator throws the mission load at it and whatever can't keep up turns red. It works out queues with Little's Law, cache hit rate from memory and TTL, and availability from replicas, and the judge checks the goals against that simulation. At the end you see what you promised next to what the design delivered. There's also the Ultimato, a 10-wave roguelike: every two waves you pick a curse card drawn from your own design (sometimes a Blessing shows up), fix the bottleneck while the wave is running and speed it up whenever you want. The daily ranking is checked on the server, which replays the whole run. For beginners, 26 rune sheets explain each piece, like WAF, cache and queue. No login needed, and it runs on phones too.
+Tech: TypeScript, Vite, Nx, queueing simulation, chaos engineering, Vercel Functions, Redis (Upstash)
 Live: https://systems-grimoire.vercel.app/
-Code: https://github.com/IEwerthonDev/system-design-quest
+Code: https://github.com/IEwerthonDev/systems-grimoire
 
 ### Harpia Radar
 The health of the open source projects Brazil depends on, updated daily. It shows which projects are active but carried by a single person, so the community knows where to help.
@@ -190,10 +190,10 @@ Arquitetura: Clean Architecture, DDD, SOLID, APIs REST, orientação a eventos e
 ## Projetos
 
 ### Systems Grimoire
-Jogo de system design no navegador, com 5 missões que vão do encurtador de links ao app de entregas. Cada missão começa com contas de guardanapo, tipo quantas escritas por segundo ou quanto espaço em 5 anos. Aí você monta a arquitetura com load balancer, cache, fila e banco, e as metas da missão são checadas ao vivo enquanto desenha. O tráfego vai de 500 a 1 milhão de requisições por segundo, o simulador mostra onde o desenho engasga e dá pra injetar desastres, como queda de instância e pico de tráfego. Juízes de IA dão a nota, e depois do selo um entrevistador pergunta coisas como "e se o tráfego for 10 vezes maior?", que o simulador confere no seu desenho. Funciona no celular em pé e deitado.
-Tech: TypeScript, Nx, simulação de filas, chaos engineering, LLMs
+Jogo de system design no navegador, com 5 missões das que mais caem em entrevista, do encurtador de links ao app de entregas. Você faz as contas, fecha um contrato com os requisitos que promete e desenha a arquitetura. Aí o simulador joga a carga da missão em cima e a peça que não aguenta fica vermelha. Ele calcula fila pela Lei de Little, acerto do cache pela memória e pelo TTL e disponibilidade pelas réplicas, e o juiz confere as metas nessa simulação. No fim aparece o que você prometeu e o que o desenho entregou. Tem também o Ultimato, um roguelike de 10 ondas: de duas em duas você escolhe uma carta de maldição tirada do seu próprio desenho (às vezes vem uma Bênção), conserta o gargalo com a onda rolando e acelera quando quiser. O ranking do dia é conferido no servidor, que roda a corrida inteira de novo. Pra quem tá começando, 26 fichas de runas explicam cada peça, tipo WAF, cache e fila. Joga sem login, até no celular.
+Tech: TypeScript, Vite, Nx, simulação de filas, chaos engineering, Vercel Functions, Redis (Upstash)
 Live: https://systems-grimoire.vercel.app/
-Code: https://github.com/IEwerthonDev/system-design-quest
+Code: https://github.com/IEwerthonDev/systems-grimoire
 
 ### Harpia Radar
 A saúde dos projetos open source dos quais o Brasil depende, atualizada todo dia. Mostra quais projetos estão ativos mas carregados por uma pessoa só, pra comunidade saber onde ajudar.

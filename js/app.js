@@ -1,7 +1,7 @@
-import { content, sections, links } from './content.js?v=2612052121';
-import { Rig } from './rig.js?v=2612052121';
-import { Music, loadYT } from './music.js?v=2612052121';
-import { initExtras } from './extras.js?v=2612052121';
+import { content, sections, links } from './content.js?v=2612062209';
+import { Rig } from './rig.js?v=2612062209';
+import { Music, loadYT } from './music.js?v=2612062209';
+import { initExtras } from './extras.js?v=2612062209';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -145,7 +145,7 @@ function fillPanel(id) {
     // each project is a Path of Exile item; rarity says how much weight it carries
     projects: () => `<div class="items">${c.projects.map((p, i) => `${p.rarity === 'magic' && c.projects[i - 1]?.rarity !== 'magic' ? `<h3 class="relics">${lang === 'pt' ? 'Relíquias de estudo' : 'Study relics'}</h3>` : ''}<article class="uitem" data-rarity="${esc(p.rarity || 'unique')}">
       <header><h3>${esc(p.name)}</h3><span class="base">${esc(p.base || '')}</span></header>
-      ${p.preview ? `<video class="preview" src="assets/previews/${p.preview}.mp4?v=2612052121" poster="assets/previews/${p.preview}.jpg?v=2612052121" muted loop playsinline preload="none" aria-label="${esc((lang === 'pt' ? 'Prévia em vídeo de ' : 'Video preview of ') + p.name)}"></video>` : p.thumb ? `<img class="preview" src="assets/previews/${p.thumb}.jpg?v=2612052121" width="960" height="600" alt="" loading="lazy">` : ''}
+      ${p.preview ? `<video class="preview" src="assets/previews/${p.preview}.mp4?v=2612062209" poster="assets/previews/${p.preview}.jpg?v=2612062209" muted loop playsinline preload="none" aria-label="${esc((lang === 'pt' ? 'Prévia em vídeo de ' : 'Video preview of ') + p.name)}"></video>` : p.thumb ? `<img class="preview" src="assets/previews/${p.thumb}.jpg?v=2612062209" width="960" height="600" alt="" loading="lazy">` : ''}
       <div class="uitem-body">
         <p class="implicit">${esc(p.what)}</p>
         <hr>
